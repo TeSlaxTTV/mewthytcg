@@ -3464,7 +3464,7 @@
   });
 
   // ===== Versiecontrole: meldt het als er een nieuwere versie online staat (tegen oude, bewaarde pagina's) =====
-  const APP_VERSION = '2026-10-24-1510';
+  const APP_VERSION = '2026-12-28-1340';
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       if(v && v.version && v.version !== APP_VERSION) document.getElementById('updateBanner').classList.remove('hidden');
