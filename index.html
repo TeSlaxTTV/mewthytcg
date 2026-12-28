@@ -485,6 +485,10 @@
   .st-mode-btn.active.cash{ background:var(--mint); border-color:var(--mint); color:#fff; }
   .st-mode-btn.active.trade{ background:var(--violet-deep); border-color:var(--violet-deep); color:#fff; }
   .st-mode-btn.active.bulk{ background:var(--amber-deep); border-color:var(--amber-deep); color:#fff; }
+  .st-mode-btn.active.kosten{ background:#B4231F; border-color:#B4231F; color:#fff; }
+  .kost-cats{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .kost-cats .seg-btn{ flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:22px; border:1.5px solid var(--line-strong); background:var(--surface); font-weight:600; }
+  .kost-cats .seg-btn.active{ background:var(--text); border-color:var(--text); color:#fff; }
   .st-picker-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:10px; max-height:min(46vh, 460px); overflow-y:auto; padding:4px 2px 10px; align-content:start; grid-auto-rows:max-content; }
   .st-tile{ position:relative; background:var(--surface); border:2px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; }
   @media (prefers-reduced-motion: no-preference){ .st-tile{ transition:border-color .12s ease, transform .12s ease; } }
@@ -1025,6 +1029,7 @@
         <button type="button" class="st-mode-btn seg-btn cash active" data-mode="cash">Cash</button>
         <button type="button" class="st-mode-btn seg-btn trade" data-mode="trade">Trade</button>
         <button type="button" class="st-mode-btn seg-btn bulk" data-mode="bulk">Bulk</button>
+        <button type="button" class="st-mode-btn seg-btn kosten" data-mode="kosten">Kosten</button>
       </div>
     </div>
 
@@ -1067,11 +1072,32 @@
       <div class="sale-total-row"><span>Totaal</span><span class="mono" id="stBulkTotal">€0,00</span></div>
     </div>
 
+    <div id="stKostPane" class="hidden">
+      <div class="modal-sub" style="margin-bottom:10px;">Geld dat je uitgeeft aan iets anders dan kaarten, bv. eten, sleeves of iets dat je aan de stand kocht. Telt mee als kost bij de beurs van die dag.</div>
+      <div class="kost-cats" id="stKostCat">
+        <button type="button" class="seg-btn active" data-cat="Eten & drinken">Eten &amp; drinken</button>
+        <button type="button" class="seg-btn" data-cat="Materiaal">Materiaal</button>
+        <button type="button" class="seg-btn" data-cat="Iets gekocht">Iets gekocht</button>
+        <button type="button" class="seg-btn" data-cat="Parking / vervoer">Parking / vervoer</button>
+        <button type="button" class="seg-btn" data-cat="Andere">Andere</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Bedrag (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" id="stKostAmount" placeholder="bv. 12,50"></div>
+        <div class="field"><label>Datum</label><input type="date" id="stKostDate"></div>
+      </div>
+      <div class="field"><label>Omschrijving (optioneel)</label><input type="text" id="stKostNote" placeholder="bv. frietjes en drinken / 100 toploaders"></div>
+      <div class="seg" id="stKostPaySeg" style="margin-bottom:14px;">
+        <button type="button" class="seg-btn active" data-method="Cash">Cash (uit de kassa)</button>
+        <button type="button" class="seg-btn" data-method="Payconiq">Payconiq / kaart</button>
+      </div>
+    </div>
+
     <div class="modal-actions">
       <button type="button" class="btn-ghost" id="closeStBtn">Annuleren</button>
       <button type="button" class="btn-primary" id="confirmStCashBtn">Verkoop afronden</button>
       <button type="button" class="btn-primary hidden" id="confirmStTradeBtn">Trade afronden</button>
       <button type="button" class="btn-primary hidden" id="confirmStBulkBtn">Bulkverkoop afronden</button>
+      <button type="button" class="btn-primary hidden" id="confirmStKostBtn">Kost bewaren</button>
     </div>
   </div>
 </div>
@@ -2333,6 +2359,11 @@
     document.getElementById('confirmStCashBtn').classList.remove('hidden');
     document.getElementById('confirmStTradeBtn').classList.add('hidden');
     document.getElementById('confirmStBulkBtn').classList.add('hidden');
+    document.getElementById('stKostPane').classList.add('hidden');
+    document.getElementById('confirmStKostBtn').classList.add('hidden');
+    document.getElementById('stSearchInput').classList.remove('hidden');
+    document.getElementById('camScanStBtn').classList.remove('hidden');
+    resetStKost();
     document.getElementById('stBulkRows').innerHTML = '';
     updateStBulkTotal();
     renderStPicker();
@@ -2355,12 +2386,17 @@
     document.getElementById('confirmStCashBtn').classList.toggle('hidden', stMode!=='cash');
     document.getElementById('confirmStTradeBtn').classList.toggle('hidden', stMode!=='trade');
     document.getElementById('confirmStBulkBtn').classList.toggle('hidden', stMode!=='bulk');
-    document.getElementById('stPickerGrid').classList.toggle('hidden', stMode==='bulk');
-    document.getElementById('stCartSection').classList.toggle('hidden', stMode==='bulk');
+    document.getElementById('stKostPane').classList.toggle('hidden', stMode!=='kosten');
+    document.getElementById('confirmStKostBtn').classList.toggle('hidden', stMode!=='kosten');
+    document.getElementById('stSearchInput').classList.toggle('hidden', stMode==='kosten');
+    document.getElementById('camScanStBtn').classList.toggle('hidden', stMode==='kosten');
+    document.getElementById('stPickerGrid').classList.toggle('hidden', stMode==='bulk' || stMode==='kosten');
+    document.getElementById('stCartSection').classList.toggle('hidden', stMode==='bulk' || stMode==='kosten');
     document.getElementById('stCartBulk').classList.toggle('hidden', stMode!=='cash');
     document.getElementById('stCartAddBulk').classList.toggle('hidden', stMode!=='cash');
     if(stMode === 'trade'){ renderStTradeOut(); }
     if(stMode === 'bulk' && document.getElementById('stBulkRows').children.length === 0){ stAddBulkRow(); }
+    if(stMode === 'kosten') setTimeout(() => document.getElementById('stKostAmount').focus(), 50);
   }));
   document.querySelectorAll('#stPaySeg .seg-btn').forEach(b => b.addEventListener('click', () => {
     stSetSeg('stPaySeg','method', b.dataset.method); stPayMethod = b.dataset.method;
@@ -2734,10 +2770,10 @@
     const buysByDay = {};
     histPurchaseGroups(histWhoInitial()).forEach(g => { const k = ymd(g.first); (buysByDay[k] = buysByDay[k] || []).push(g); });
     const usersAll = histUsers();
-    const tot = { omzet: 0, winst: 0, tafel: 0, inkoop: 0 };
+    const tot = { omzet: 0, winst: 0, tafel: 0, inkoop: 0, kosten: 0 };
     const cards = evs.map(ev => {
       const list = (byDay[ev.date] || []).sort((a, b) => a.timestamp - b.timestamp);
-      const s = txSummary(list), tafel = +ev.tablePrice || 0, result = s.winst - tafel;
+      const s = txSummary(list), tafel = +ev.tablePrice || 0;
       const allBuys = (buysByDay[ev.date] || []).slice().sort((a, b) => a.first - b.first);
       const buys = allBuys.filter(g => g.items.some(isPaidPurchase));
       const notBought = allBuys.reduce((t, g) => t + g.items.filter(i => !isPaidPurchase(i)).length, 0);
@@ -2752,10 +2788,12 @@
       const buyColl = buys.filter(g => g.bulk).reduce((t, g) => t + histPaid(g.items), 0);
       const buyLoose = inkoop - buyColl;
       const moves = cashData.filter(c => c && c.ts && ymd(c.ts) === ev.date && (!histWho || c.user === histWho)).sort((a, b) => a.ts - b.ts);
-      const movesSum = moves.reduce((t, c) => t + (+c.amount || 0), 0);
+      const movesSum = moves.filter(kostInKassa).reduce((t, c) => t + (+c.amount || 0), 0);
+      const kosten = moves.filter(isKost).reduce((t, c) => t - (+c.amount || 0), 0);
       const kassa = cashSales + tradeIn - tradeOut - inkoop + movesSum;
+      const result = s.winst - tafel - kosten;
       const dayOrphans = itemsData.filter(it => it && it.status === 'verkocht' && it.soldAt && ymd(it.soldAt) === ev.date && orphanIds().has(it.id));
-      tot.omzet += s.omzet; tot.winst += s.winst; tot.tafel += tafel; tot.inkoop += inkoop;
+      tot.omzet += s.omzet; tot.winst += s.winst; tot.tafel += tafel; tot.inkoop += inkoop; tot.kosten += kosten;
       const d = new Date(ev.date);
       const perPerson = histWho ? '' : histUsers().map(u => { const x = txSummary(list.filter(t => t.user === u.name)); return (x.omzet || x.trades) ? u.name + ' ' + eur(x.omzet) : ''; }).filter(Boolean).join(' · ');
       return '<details class="fair-card" data-ev="' + escHtml(ev.id) + '"' + (histOpenEvent === ev.id ? ' open' : '') + '>' +
@@ -2767,6 +2805,7 @@
           '<div><span>Kaarten verkocht</span><strong>' + s.kaarten + '</strong></div>' +
           '<div><span>Winst op verkopen</span><strong>' + eurS(s.winst) + (s.zonderKost ? '*' : '') + '</strong></div>' +
           '<div><span>Tafel</span><strong>' + (tafel ? eur(tafel) : '—') + '</strong></div>' +
+          '<div><span>Andere kosten</span><strong>' + (kosten ? eur(kosten) : '—') + '</strong></div>' +
           '<div><span>Resultaat</span><strong class="' + (result >= 0 ? 'pos' : 'neg') + '">' + eurS(result) + '</strong></div>' +
           (s.trades ? '<div><span>Trades</span><strong>' + s.trades + ' · ' + eur(s.tradeWaarde) + '</strong></div>' : '') +
           '<div><span>Ingekocht' + (inkoopKaarten ? ' (' + inkoopKaarten + ' kaarten)' : '') + '</span><strong>' + (inkoop ? eur(inkoop) : '—') + '</strong></div>' +
@@ -2778,7 +2817,7 @@
           (tradeOut ? '<div class="kassa-row"><span>Cash bijbetaald bij trades</span><span class="neg">-' + eur(tradeOut) + '</span></div>' : '') +
           (buyColl ? '<div class="kassa-row"><span>Collecties / bulk gekocht</span><span class="neg">-' + eur(buyColl) + '</span></div>' : '') +
           (buyLoose ? '<div class="kassa-row"><span>Losse kaarten gekocht (Cash)</span><span class="neg">-' + eur(buyLoose) + '</span></div>' : '') +
-          moves.map(c => '<div class="kassa-row"><span>' + escHtml(c.note || 'Kasbeweging') + '</span><span><span class="' + (c.amount >= 0 ? 'pos' : 'neg') + '">' + (c.amount >= 0 ? '+' : '-') + eur(Math.abs(c.amount)) + '</span><button type="button" class="cash-del" data-id="' + escHtml(c.id) + '" title="Verwijderen">×</button></span></div>').join('') +
+          moves.map(c => '<div class="kassa-row"><span>' + escHtml(isKost(c) ? kostLabel(c) + (kostInKassa(c) ? '' : ' (' + (c.paymentMethod || '') + ', niet uit de kassa)') : (c.note || 'Kasbeweging')) + '</span><span><span class="' + (c.amount >= 0 ? 'pos' : 'neg') + '">' + (c.amount >= 0 ? '+' : '-') + eur(Math.abs(c.amount)) + '</span><button type="button" class="cash-del" data-id="' + escHtml(c.id) + '" title="Verwijderen">×</button></span></div>').join('') +
           '<div class="kassa-row kassa-total"><span>Moet in de kassa zitten</span><span>' + eurS(kassa) + '</span></div>' +
           '<button type="button" class="btn-ghost kassa-add" data-date="' + escHtml(ev.date) + '">+ Kasbeweging (lening, terugbetaling…)</button>' +
           '<button type="button" class="btn-ghost kassa-add kassa-report" data-date="' + escHtml(ev.date) + '" data-name="' + escHtml(ev.name) + '">Dagrapport kopiëren</button>' +
@@ -2798,7 +2837,7 @@
         '<div class="history-panel fair-list">' + (list.length ? list.map(txRowHTML).join('') : '<div class="empty-state">Geen verkopen op deze dag.</div>') + '</div>' +
       '</details>';
     }).join('');
-    box.innerHTML = statCards([['Beurzen', evs.length], ['Omzet', eur(tot.omzet)], ['Winst', eurS(tot.winst)], ['Ingekocht', eur(tot.inkoop)], ['Tafelkosten', eur(tot.tafel)]]) + cards;
+    box.innerHTML = statCards([['Beurzen', evs.length], ['Omzet', eur(tot.omzet)], ['Winst', eurS(tot.winst)], ['Ingekocht', eur(tot.inkoop)], ['Tafelkosten', eur(tot.tafel)], ['Andere kosten', eur(tot.kosten)]]) + cards;
     const open = histOpenEvent && box.querySelector('.fair-card[open]');
     if(open) setTimeout(() => open.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     histOpenEvent = null;
@@ -3094,6 +3133,36 @@
     db.ref('cash/' + id).set({ id, ts, amount: +(cashDir === 'out' ? -amt : amt).toFixed(2), note: document.getElementById('cashNote').value.trim() || (cashDir === 'out' ? 'Geld eruit' : 'Geld erin'), user: activeUserName() });
     document.getElementById('cashOverlay').classList.add('hidden');
     showToast('Kasbeweging bewaard', 'success', 2200);
+  });
+
+  // ===== Kosten (eten, materiaal, iets gekocht dat geen kaart is) =====
+  // Bewaard bij de kasbewegingen (cash/), met kind 'kost'. Zo staan ze vanzelf bij de juiste beurs en in het dagrapport.
+  let stKostCat = 'Eten & drinken', stKostPay = 'Cash';
+  function resetStKost(){
+    stKostCat = 'Eten & drinken'; stKostPay = 'Cash';
+    stSetSeg('stKostCat', 'cat', stKostCat);
+    stSetSeg('stKostPaySeg', 'method', stKostPay);
+    document.getElementById('stKostAmount').value = '';
+    document.getElementById('stKostNote').value = '';
+    document.getElementById('stKostDate').value = ymd(Date.now());
+  }
+  document.querySelectorAll('#stKostCat .seg-btn').forEach(b => b.addEventListener('click', () => { stKostCat = b.dataset.cat; stSetSeg('stKostCat', 'cat', stKostCat); }));
+  document.querySelectorAll('#stKostPaySeg .seg-btn').forEach(b => b.addEventListener('click', () => { stKostPay = b.dataset.method; stSetSeg('stKostPaySeg', 'method', stKostPay); }));
+  function isKost(c){ return !!(c && c.kind === 'kost'); }
+  function kostInKassa(c){ return !isKost(c) || (c.paymentMethod || 'Cash') === 'Cash'; }
+  function kostLabel(c){ return (c.category || 'Kost') + (c.note && c.note !== c.category ? ': ' + c.note : ''); }
+  document.getElementById('confirmStKostBtn').addEventListener('click', () => {
+    const inp = document.getElementById('stKostAmount');
+    const amt = parseFloat(String(inp.value).replace(',', '.'));
+    if(!amt || amt <= 0){ inp.focus(); showToast('Vul een bedrag in', 'error', 2200); return; }
+    const dateStr = document.getElementById('stKostDate').value || ymd(Date.now());
+    const p = dateStr.split('-').map(Number);
+    const ts = dateStr === ymd(Date.now()) ? Date.now() : new Date(p[0], p[1] - 1, p[2], 12, 0).getTime();
+    const id = 'cash_' + Date.now();
+    const note = document.getElementById('stKostNote').value.trim();
+    db.ref('cash/' + id).set({ id, ts, amount: -(+amt.toFixed(2)), kind: 'kost', category: stKostCat, note: note || stKostCat, paymentMethod: stKostPay, user: activeUserName() });
+    closeStModal();
+    showToast('Kost bewaard: ' + stKostCat + ' ' + eur(amt), 'success', 2600);
   });
 
   // ===== Trade aanpassen (vanuit Historiek) =====
