@@ -656,6 +656,45 @@
     @media (max-width:700px){ .modal{ max-height:94dvh; } #sellTradeModalOverlay .modal{ max-height:100dvh; height:100dvh; } }
   }
 
+  /* ===== Cardmarket-prijzen, eigen foto ===== */
+  .auto-pill{ display:inline-block; margin-left:4px; padding:1px 6px; border-radius:6px; background:#DDF4EC; color:#0F6B52; font-size:.68rem; font-weight:800; letter-spacing:.02em; vertical-align:1px; }
+  .mx-cm-hint{ margin:-6px 0 14px; font-size:.88rem; color:var(--muted); }
+  .mx-cm-hint:empty{ display:none; }
+  .mx-cm-row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; padding:10px 12px; border-radius:12px; background:var(--surface-raised); }
+  .mx-cm-row strong{ color:var(--text); font-size:1.05rem; }
+  .mx-cm-label{ font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#0B5FD9; }
+  .mx-auto{ display:flex; align-items:center; gap:8px; margin-top:8px; font-weight:600; color:var(--text); cursor:pointer; min-height:36px; }
+  .mx-auto input{ width:20px; height:20px; accent-color:var(--violet-deep); }
+  .mx-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--violet); margin-right:8px; animation:mxPulse 1s ease-in-out infinite; }
+  @keyframes mxPulse{ 50%{ opacity:.25; } }
+  .mx-price-box{ margin:4px 0 16px; padding:16px; border-radius:16px; background:var(--surface-raised); }
+  .mx-pb-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-weight:700; font-size:.9rem; color:var(--muted); }
+  .mx-pill{ padding:3px 9px; border-radius:999px; background:#DDF4EC; color:#0F6B52; font-size:.75rem; font-weight:800; }
+  .mx-pb-edit{ display:flex; align-items:center; gap:8px; background:var(--surface); border:1.5px solid var(--line-strong); border-radius:14px; padding:4px 4px 4px 14px; }
+  .mx-pb-edit:focus-within{ border-color:var(--violet); box-shadow:0 0 0 4px rgba(109,59,234,.14); }
+  .mx-euro{ font-weight:800; font-size:1.4rem; color:var(--muted); }
+  .mx-pb-edit input{ flex:1; min-width:0; border:0; outline:0; background:transparent; font:inherit; font-size:1.6rem; font-weight:800; color:var(--text); padding:6px 0; font-variant-numeric:tabular-nums; }
+  .mx-pb-edit .btn-primary{ min-height:48px; }
+  .mx-cm-card{ margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--line); }
+  .mx-cm-empty{ display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font-size:.9rem; }
+  .mx-cm-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .mx-cm-ago{ font-size:.78rem; color:var(--muted); }
+  .mx-cm-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+  .mx-cm-grid span{ display:block; font-size:.72rem; color:var(--muted); font-weight:600; }
+  .mx-cm-grid strong{ font-size:1rem; font-variant-numeric:tabular-nums; }
+  .mx-cm-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .mx-cm-actions .btn-ghost{ min-height:42px; padding:0 14px; font-size:.9rem; }
+  .mx-icon-btn{ width:42px; padding:0 !important; }
+  .mx-spin svg{ animation:mxSpin .8s linear infinite; }
+  @keyframes mxSpin{ to{ transform:rotate(360deg); } }
+  .mx-photo-row{ display:flex; align-items:center; gap:12px; margin:0 0 14px; padding:10px 12px; border:1.5px dashed var(--line-strong); border-radius:14px; }
+  .mx-photo-prev{ width:40px; height:56px; flex-shrink:0; border-radius:6px; background:var(--surface-sunk) center/cover no-repeat; }
+  .mx-photo-txt{ flex:1; min-width:0; display:flex; flex-direction:column; font-size:.86rem; color:var(--muted); }
+  .mx-photo-txt strong{ color:var(--text); font-size:.92rem; }
+  .mx-photo-row .btn-ghost{ min-height:44px; padding:0 14px; }
+  @media (max-width:520px){ .mx-cm-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (prefers-reduced-motion: reduce){ .mx-dot, .mx-spin svg{ animation:none; } }
+
   /* ===================== NIEUW DESIGN 2027 (basis) ===================== */
   :root{
     --bg:#F3EFFB; --surface:#FFFFFF; --surface-raised:#F4F1FA; --surface-sunk:#ECE8F4;
@@ -886,11 +925,11 @@
         <div class="field"><label>Grading</label>
           <select id="fGrader"><option>PSA</option><option>BGS</option><option>CGC</option><option>Other</option></select>
         </div>
-        <div class="field"><label>Grade</label><input type="number" id="fGrade" min="1" max="10" step="0.5" placeholder="bv. 9.5"></div>
+        <div class="field"><label>Grade</label><input type="number" id="fGrade" min="1" max="10" step="0.01" placeholder="bv. 9.5"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Verkoopprijs (€)</label><input type="number" id="fSelling" min="0" step="0.5" required></div>
-        <div class="field"><label>Aankoopprijs (€, optioneel)</label><input type="number" id="fPurchase" min="0" step="0.5" placeholder="—"></div>
+        <div class="field"><label>Verkoopprijs (€)</label><input type="number" id="fSelling" min="0" step="0.01" required></div>
+        <div class="field"><label>Aankoopprijs (€, optioneel)</label><input type="number" id="fPurchase" min="0" step="0.01" placeholder="—"></div>
       </div>
       <div class="field" id="qtyField"><label>Aantal (identieke exemplaren)</label><input type="number" id="fQty" min="1" max="50" value="1"></div>
       <div class="field">
@@ -1009,7 +1048,7 @@
       </div>
     </div>
     <div class="field-row">
-      <div class="field"><label>Bedrag (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" id="cashAmount" placeholder="bv. 220"></div>
+      <div class="field"><label>Bedrag (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" id="cashAmount" placeholder="bv. 220"></div>
       <div class="field"><label>Datum</label><input type="date" id="cashDate"></div>
     </div>
     <div class="field"><label>Omschrijving</label><input type="text" id="cashNote" placeholder="bv. Lening van Jordan / Terugbetaald aan Jordan"></div>
@@ -1029,7 +1068,7 @@
     <div id="trEditOut"></div>
     <div class="subhead">Je kreeg terug</div>
     <div id="trEditIn"></div>
-    <div class="field"><label>Cash erbij (jij ontvangt) of tekort (jij betaalt)</label><input type="number" inputmode="decimal" step="0.5" id="trEditCash" placeholder="bv. 20 of -20"></div>
+    <div class="field"><label>Cash erbij (jij ontvangt) of tekort (jij betaalt)</label><input type="number" inputmode="decimal" step="0.01" id="trEditCash" placeholder="bv. 20 of -20"></div>
     <div class="trade-summary" id="trEditSummary"></div>
     <div class="tx-edit-note">Verwijder je deze trade, dan komen je weggegeven kaarten terug in de voorraad en verdwijnen de ontvangen kaarten (als ze nog niet verkocht zijn).</div>
     <button type="button" class="btn-ghost btn-danger" id="trEditDelete" style="width:100%; margin-top:6px;">Trade verwijderen</button>
@@ -1143,7 +1182,7 @@
       <div class="subhead">Je krijgt terug</div>
       <div id="stTradeInRows"></div>
       <button type="button" class="btn-ghost" id="stAddTradeInBtn" style="margin-bottom:10px;">+ Kaart toevoegen</button>
-      <div class="field"><label>Cash erbij (jij ontvangt) of tekort (jij betaalt)</label><input type="number" id="stTradeCashField" step="0.5" placeholder="bv. 20 of -20"></div>
+      <div class="field"><label>Cash erbij (jij ontvangt) of tekort (jij betaalt)</label><input type="number" id="stTradeCashField" step="0.01" placeholder="bv. 20 of -20"></div>
       <div class="trade-summary" id="stTradeSummaryBox"></div>
     </div>
 
@@ -1168,7 +1207,7 @@
         <button type="button" class="seg-btn" data-cat="Andere">Andere</button>
       </div>
       <div class="field-row">
-        <div class="field"><label>Bedrag (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" id="stKostAmount" placeholder="bv. 12,50"></div>
+        <div class="field"><label>Bedrag (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" id="stKostAmount" placeholder="bv. 12,50"></div>
         <div class="field"><label>Datum</label><input type="date" id="stKostDate"></div>
       </div>
       <div class="field"><label>Omschrijving (optioneel)</label><input type="text" id="stKostNote" placeholder="bv. frietjes en drinken / 100 toploaders"></div>
@@ -1197,7 +1236,7 @@
       <div class="field"><label>Naam event</label><input type="text" id="evName" placeholder="bv. Antwerpen Kaartenbeurs" required></div>
       <div class="field-row">
         <div class="field"><label>Datum</label><input type="date" id="evDate" required></div>
-        <div class="field"><label>Tafelprijs (€)</label><input type="number" id="evPrice" min="0" step="0.5" placeholder="0"></div>
+        <div class="field"><label>Tafelprijs (€)</label><input type="number" id="evPrice" min="0" step="0.01" placeholder="0"></div>
       </div>
       <div class="field-row">
         <div class="field"><label>Afmetingen</label><input type="text" id="evDims" placeholder="bv. 180x80cm"></div>
@@ -1371,8 +1410,8 @@
         <div class="card-title">${item.name}</div>
         <div class="card-subtitle">${item.set || ''}</div>
         <div class="card-prices">
-          <div><span class="price-label">Verkoop</span><span class="price-mono">${eur(item.sellingPrice)}</span></div>
-          <div><span class="price-label">Inkoop</span><span class="price-mono">${priceOrDash(item.purchasePrice)}</span></div>
+          <div><span class="price-label">Verkoop${item.priceAuto ? ' <b class="auto-pill">Auto</b>' : ''}</span><span class="price-mono">${eur(item.sellingPrice)}</span></div>
+          <div><span class="price-label">${item.cm && item.cm.trend ? 'Cardmarket' : 'Inkoop'}</span><span class="price-mono">${item.cm && item.cm.trend ? eur(item.cm.trend) : priceOrDash(item.purchasePrice)}</span></div>
         </div>
       </div>
     </div>`;
@@ -2066,7 +2105,7 @@
         <div class="field"><label>Omschrijving</label><input type="text" class="bkb-desc" value="${escHtml(b.desc)}" placeholder="bv. bulk commons / reverse holo's"></div>
         <div class="field-row">
           <div class="field"><label>Aantal kaarten (optioneel)</label><input type="number" inputmode="numeric" min="0" step="1" class="bkb-count" value="${escHtml(b.count)}"></div>
-          <div class="field"><label>Betaald (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" class="bkb-paid" value="${escHtml(b.paid)}"></div>
+          <div class="field"><label>Betaald (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" class="bkb-paid" value="${escHtml(b.paid)}"></div>
         </div>
       </div>`).join('');
     box.querySelectorAll('.bk-bulk').forEach(el => {
@@ -2352,6 +2391,7 @@
       purchasePrice: purchaseRaw === '' ? null : parseFloat(purchaseRaw),
     };
     if(selectedImage) baseFields.image = selectedImage;
+    if(window.mxAddFields) Object.assign(baseFields, window.mxAddFields());
     if(selectedTcg === null){ baseFields.tcgSet = null; baseFields.tcgLid = null; }
     else if(selectedTcg && selectedTcg.set){ baseFields.tcgSet = selectedTcg.set; baseFields.tcgLid = selectedTcg.lid; }
 
@@ -2497,7 +2537,7 @@
     div.className = 'bulk-row';
     div.innerHTML = `
       <input type="text" class="br-desc" placeholder="bv. 25 sleeves">
-      <input type="number" class="br-price" placeholder="€ prijs" min="0" step="0.5">
+      <input type="number" class="br-price" placeholder="€ prijs" min="0" step="0.01">
       <button type="button" class="br-remove">×</button>
     `;
     document.getElementById('stBulkRows').appendChild(div);
@@ -2575,7 +2615,7 @@
   function renderStCartBulk(){
     const box = document.getElementById('stCartBulk');
     box.innerHTML = stCartBulk.map((b, i) => '<div class="bulk-row" data-i="' + i + '"><input type="text" class="br-desc" placeholder="bv. 10 bulk cards" value="' + escHtml(b.desc) + '">' +
-      '<input type="number" class="br-price" placeholder="€ prijs" min="0" step="0.5" inputmode="decimal" value="' + escHtml(b.price) + '"><button type="button" class="br-remove" title="Verwijderen">×</button></div>').join('');
+      '<input type="number" class="br-price" placeholder="€ prijs" min="0" step="0.01" inputmode="decimal" value="' + escHtml(b.price) + '"><button type="button" class="br-remove" title="Verwijderen">×</button></div>').join('');
     box.querySelectorAll('.bulk-row').forEach(row => {
       const b = stCartBulk[+row.dataset.i];
       row.querySelector('.br-desc').addEventListener('input', e => { b.desc = e.target.value; });
@@ -2596,7 +2636,7 @@
     if(stCart.length===0){ list.innerHTML = stCartBulk.length ? '' : '<div class="empty-state" style="padding:20px;">Nog niets geselecteerd.</div>'; updateStCashTotal(); return; }
     list.innerHTML = stCart.map(it => `<div class="sale-item-row" data-id="${it.id}">
       <div class="sale-item-name">${it.name}<div class="sale-item-cost">${it.purchasePrice!=null?'Inkoop '+eur(it.purchasePrice):'Inkoop —'}</div></div>
-      <input type="number" class="sale-item-price mono" value="${it.sellingPrice}" step="0.5" min="0">
+      <input type="number" class="sale-item-price mono" value="${it.sellingPrice}" step="0.01" min="0">
       <span class="sale-item-profit" data-cost="${it.purchasePrice!=null?it.purchasePrice:''}"></span>
       <button type="button" class="sale-remove" title="Verwijderen">×</button></div>`).join('');
     list.querySelectorAll('.sale-item-price').forEach(inp => inp.addEventListener('input', (e) => {
@@ -2655,7 +2695,7 @@
     box.innerHTML = stCart.length===0 ? '<div class="empty-state" style="padding:14px;">Nog niets geselecteerd.</div>' :
       stCart.map((it) => `<div class="trade-row" data-id="${it.id}">
         <input type="text" class="tr-name" value="${it.name}" readonly style="background:var(--surface);">
-        <input type="number" class="tr-value out-value" value="${it.sellingPrice}" step="0.5" min="0"></div>`).join('');
+        <input type="number" class="tr-value out-value" value="${it.sellingPrice}" step="0.01" min="0"></div>`).join('');
     box.querySelectorAll('.out-value').forEach(inp => inp.addEventListener('input', (e) => {
       const row = e.target.closest('.trade-row');
       const item = stCart.find(c=>c.id===row.dataset.id);
@@ -2686,7 +2726,7 @@
       <div class="ti-results hidden"></div>
       <div class="ti-picked hidden"></div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <input type="number" class="ti-market" placeholder="Marktprijs €" min="0" step="0.5" style="flex:1; min-width:0;">
+        <input type="number" class="ti-market" placeholder="Marktprijs €" min="0" step="0.01" style="flex:1; min-width:0;">
         <span style="color:var(--muted); font-size:0.78rem; flex-shrink:0;">×</span>
         <input type="number" class="ti-pct" value="80" min="0" max="100" style="flex:0 0 56px;">
         <span style="color:var(--muted); font-size:0.78rem; flex-shrink:0;">% =</span>
@@ -3109,7 +3149,7 @@
     const box = document.getElementById('orphanLines');
     box.innerHTML = orphanState.lines.map((l, i) => '<div class="orphan-line" data-i="' + i + '"><input type="checkbox" class="ol-on"' + (l.on ? ' checked' : '') + '>' +
       '<div><div class="cs-name">' + escHtml(l.it.name) + '</div><div class="cs-set">' + escHtml([l.it.set, l.it.cardNumber].filter(Boolean).join(' · ')) + '</div></div>' +
-      '<input type="number" inputmode="decimal" min="0" step="0.5" class="ol-p" value="' + escHtml(l.price) + '"' + (l.on ? '' : ' disabled') + '></div>').join('');
+      '<input type="number" inputmode="decimal" min="0" step="0.01" class="ol-p" value="' + escHtml(l.price) + '"' + (l.on ? '' : ' disabled') + '></div>').join('');
     box.querySelectorAll('.orphan-line').forEach(el => {
       const l = orphanState.lines[+el.dataset.i];
       el.querySelector('.ol-on').addEventListener('change', e => { l.on = e.target.checked; renderOrphan(); });
@@ -3294,7 +3334,7 @@
   function renderTradeEdit(){
     const outBox = document.getElementById('trEditOut');
     outBox.innerHTML = trEdit.out.map((l, i) => '<div class="tx-line" data-i="' + i + '"><div class="tl-fixed">' + escHtml(l.name) + '</div>' +
-      '<div class="field tl-price"><label>Waarde (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" class="tro-p" value="' + escHtml(l.price) + '"></div></div>').join('') ||
+      '<div class="field tl-price"><label>Waarde (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" class="tro-p" value="' + escHtml(l.price) + '"></div></div>').join('') ||
       '<div class="empty-state">—</div>';
     outBox.querySelectorAll('.tx-line').forEach(el => {
       const l = trEdit.out[+el.dataset.i];
@@ -3304,9 +3344,9 @@
     inBox.innerHTML = trEdit.inc.map((l, i) => '<div class="tr-in-line" data-i="' + i + '">' +
       '<div class="field"><label>Kaart</label><input type="text" class="tri-n" value="' + escHtml(l.name) + '"></div>' +
       (l.item && l.item.status === 'verkocht' ? '<div class="tr-sold">Deze kaart is intussen verkocht.</div>' : '') +
-      '<div class="field-row-3"><div class="field"><label>Marktprijs (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" class="tri-m" value="' + escHtml(l.market) + '"></div>' +
+      '<div class="field-row-3"><div class="field"><label>Marktprijs (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" class="tri-m" value="' + escHtml(l.market) + '"></div>' +
       '<div class="field"><label>%</label><input type="number" inputmode="numeric" min="0" max="100" class="tri-pct" value="' + escHtml(l.pct) + '"></div>' +
-      '<div class="field"><label>Trade-waarde (€)</label><input type="number" inputmode="decimal" min="0" step="0.5" class="tri-v" value="' + escHtml(l.value) + '"></div></div></div>').join('') ||
+      '<div class="field"><label>Trade-waarde (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" class="tri-v" value="' + escHtml(l.value) + '"></div></div></div>').join('') ||
       '<div class="empty-state">Geen kaarten ontvangen.</div>';
     inBox.querySelectorAll('.tr-in-line').forEach(el => {
       const l = trEdit.inc[+el.dataset.i];
@@ -3550,7 +3590,7 @@
   });
 
   // ===== Versiecontrole: meldt het als er een nieuwere versie online staat (tegen oude, bewaarde pagina's) =====
-  const APP_VERSION = '2026-12-28-1340';
+  const APP_VERSION = '2026-12-29-1630';
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       if(v && v.version && v.version !== APP_VERSION) document.getElementById('updateBanner').classList.remove('hidden');
@@ -3580,7 +3620,7 @@
   let itemRepairStarted = false;
   function scheduleItemRepair(){
     if(itemRepairStarted) return;
-    try{ if(localStorage.getItem('mewthy_repair_v1')) return; }catch(e){}
+    try{ if(localStorage.getItem('mewthy_repair_v2')) return; }catch(e){}
     itemRepairStarted = true;
     setTimeout(() => { repairItems().catch(err => { console.error(err); itemRepairStarted = false; }); }, 1500);
   }
@@ -3590,6 +3630,7 @@
     let changed = 0;
     for(const it of itemsData.slice()){
       if(!it || !it.id || it.itemType === 'Sealed' || it.itemType === 'Other' || it.itemType === 'Bulk' || !it.name) continue;
+      if(/^data:/.test(it.image || '')) continue;   // eigen foto: nooit vervangen
       const hasTcgImg = /assets\.tcgdex\.net/.test(it.image || '');
       const needs = !it.tcgSet || !hasTcgImg || /Classic Collection/i.test(it.set || '');
       if(!needs) continue;
@@ -3614,7 +3655,7 @@
       }
       if(Object.keys(upd).length){ changed++; await db.ref('items/' + it.id).update(upd).catch(() => {}); }
     }
-    try{ localStorage.setItem('mewthy_repair_v1', String(Date.now())); }catch(e){}
+    try{ localStorage.setItem('mewthy_repair_v2', String(Date.now())); }catch(e){}
     if(changed) console.log('Kaarten bijgewerkt:', changed);
   }
   let cashData = [];
@@ -3974,6 +4015,264 @@
       }, 150);
     }, true);
   });
+</script>
+
+<script>
+/* ===== MewthyTCG: Cardmarket-prijzen, extra fotobronnen en eigen foto's ===== */
+(function(){
+  const SET_CODES = {"hgss3":"UND","hgss2":"UL","hgss4":"TRI","hgss1":"HS","base1":"BS","base3":"FO","base2":"JU","base4":"B2","base5":"RO","bw11":"LTR","bw7":"BCR","bwp":"BWP","bw8":"PLS","bw5":"DEX","bw3":"NVI","bw9":"PLF","bw4":"NXD","bw2":"EP","dv1":"DRV","bw10":"PLB","bw1":"BLW","bw6":"DRX","gym1":"G1","gym2":"G2","dc1":"DCR","xy5":"PRC","xy8":"BKT","xy10":"FCO","xy7":"AOR","xy11":"STS","xy9":"BKP","xy6":"ROS","xy2":"FLF","xy4":"PHF","xy12":"EVO","xy1":"XY","xy3":"FFI","g1":"GEN","xy0":"KSS","col1":"COL","swsh6":"CRE","swsh12tg":"SIT:TG","swsh8":"FST","swsh10tg":"ASR:TG","swsh11":"LOR","swsh4.5sv":"SHF:SV","cel25cc":"CEL:CC","swsh2":"RCL","cel25":"CEL","swsh5":"BST","swsh7":"EVS","swsh12.5gg":"CRZ:GG","swsh10":"ASR","swsh9tg":"BRS:TG","swsh3.5":"CPA","swsh3":"DAA","swsh12.5":"CRZ","swsh4.5":"SHF","swsh10.5":"PGO","swsh1":"SSH","swsh9":"BRS","swsh4":"VIV","fut2020":"FUT20","swsh11tg":"LOR:TG","swsh12":"SIT","lc":"LC","dp2":"MT","dp1":"DP","dp5":"MD","dp7":"SF","dp6":"LA","dp4":"GE","dp3":"SW","sm4":"CIN","sm8":"LOT","sm1":"SUM","sm3.5":"SLG","sm9":"TEU","sm2":"GRI","sm3":"BUS","det1":"DET","sm12":"CEC","sm115":"HIF","sm7.5":"DRM","sm6":"FLI","sm11":"UNM","sm5":"UPR","smp":"SMP","sm7":"CES","sm10":"UNB","ecard3":"SK","ecard2":"AQ","ecard1":"EX","sve":"SVE","sv10.5b":"BLK","sv07":"SCR","mfb":"MFB","sv03":"OBF","svp":"SVP","sv04.5":"PAF","sv09":"JTG","sv04":"PAR","sv01":"SVI","sv03.5":"MEW","sv08":"SSP","sv08.5":"PRE","sv10.5w":"WHT","sv10":"DRI","sv05":"TEF","sv06":"TWM","sv02":"PAL","sv06.5":"SFA","neo3":"N3","si1":"SI","neo4":"N4","neo1":"N1","neo2":"N2","pop4":"P4","pop7":"P7","pop1":"P1","pop5":"P5","pop3":"P3","pop2":"P2","pop9":"P9","pop6":"P6","pop8":"P8","me02":"PFL","me04":"CRI","30th":"30C","me03":"POR","30th-c":"30C","me05":"PBL","me06":"DLR","me02.5":"ASC","mep":"MEP","mee":"MEE","me01":"MEG","ex11":"DS","ex16":"PK","ex2":"SS","ex14":"CG","ex7":"TR","ex6":"RG","ex5":"HL","ex13":"HP","ex1":"RS","ex3":"DR","ex8":"DX","ex10":"UF","ex15":"DF","ex9":"EM","ex12":"LM","ex4":"MA","2022swsh":"MCD22","2018sm":"MCD18","2023sv":"MCD23","2012bw":"MCD12","2014xy":"MCD14","2017sm":"MCD17","2019sm":"MCD19","2016xy":"MCD16","2024sv":"MCD24","2021swsh":"MCD21","2011bw":"MCD11","2015xy":"MCD15","pl1":"PL","pl2":"RR","pl3":"SV","pl4":"AR","ru1":"RM","tk-xy-p":"TK9P","tk-xy-latio":"TK8O","tk-dp-l":"TK3L","tk-ex-latio":"TK1O","tk-xy-n":"TK6N","tk-hs-g":"TK4G","tk-dp-m":"TK3M","tk-xy-sy":"TK6S","tk-bw-e":"TK5E","tk-sm-l":"TK10L","tk-ex-latia":"TK1A","tk-xy-b":"TK7A","tk-xy-su":"TK9S","tk-ex-p":"TK2P","tk-bw-z":"TK5Z","tk-xy-w":"TK7B","tk-hs-r":"TK4R","tk-sm-r":"TK10A","tk-xy-latia":"TK8A","tk-ex-m":"TK2M"};
+  const HOUR = 3600 * 1000;
+
+  // ---------- Prijzen afronden zoals op een beurs ----------
+  function mxRound(v){
+    v = +v; if(!v || v <= 0) return null;
+    if(v < 1) return Math.max(0.05, Math.round(v * 20) / 20);
+    if(v < 10) return Math.round(v * 10) / 10;
+    return Math.round(v * 2) / 2;
+  }
+  window.mxRound = mxRound;
+
+  // ---------- Cardmarket-prijs ophalen ----------
+  function pick(o, keys){ for(const k of keys){ const v = o && o[k]; if(v != null && +v > 0) return +v; } return null; }
+  async function fromTcgdex(setId, lid){
+    const r = await fetch('https://api.tcgdex.net/v2/en/cards/' + encodeURIComponent(setId + '-' + lid));
+    if(!r.ok) return null;
+    const c = await r.json();
+    const cm = c && c.pricing && c.pricing.cardmarket;
+    if(!cm) return null;
+    const trend = pick(cm, ['trend', 'avg7', 'avg', 'trend-holo', 'avg7-holo', 'avg-holo']);
+    if(trend == null) return null;
+    return { trend, avg7: pick(cm, ['avg7', 'avg7-holo']), avg30: pick(cm, ['avg30', 'avg30-holo']), low: pick(cm, ['low', 'low-holo']),
+             reverse: pick(cm, ['trend-holo', 'avg7-holo']), src: 'tcgdex', at: Date.now() };
+  }
+  async function fromPtcg(name, number){
+    if(!name || !number) return null;
+    const num = String(number).split('/')[0].replace(/^0+(?=\d)/, '');
+    const q = 'name:"' + String(name).replace(/"/g, '') + '" number:' + num;
+    const r = await fetch('https://api.pokemontcg.io/v2/cards?pageSize=5&q=' + encodeURIComponent(q));
+    if(!r.ok) return null;
+    const d = await r.json();
+    const hit = (d.data || []).find(c => c.cardmarket && c.cardmarket.prices);
+    if(!hit) return null;
+    const p = hit.cardmarket.prices;
+    const trend = pick(p, ['trendPrice', 'avg7', 'averageSellPrice']);
+    if(trend == null) return null;
+    return { trend, avg7: pick(p, ['avg7']), avg30: pick(p, ['avg30']), low: pick(p, ['lowPrice']), reverse: pick(p, ['reverseHoloTrend']), src: 'pokemontcg', at: Date.now() };
+  }
+  async function mxFetchCm(info){
+    let res = null;
+    try{ if(info.setId && info.lid) res = await fromTcgdex(info.setId, info.lid); }catch(e){}
+    if(!res){ try{ res = await fromPtcg(info.name, info.number); }catch(e){} }
+    return res;
+  }
+  window.mxFetchCm = mxFetchCm;
+  function itemInfo(it){ return { setId: it.tcgSet || '', lid: it.tcgLid || '', name: it.name, number: it.cardNumber }; }
+  function priceable(it){ return it && it.name && it.itemType !== 'Sealed' && it.itemType !== 'Other' && it.itemType !== 'Bulk'; }
+
+  function ago(ts){
+    if(!ts) return '';
+    const h = (Date.now() - ts) / HOUR;
+    if(h < 1) return 'net bijgewerkt';
+    if(h < 24) return Math.round(h) + ' u geleden';
+    const d = Math.round(h / 24); return d + (d === 1 ? ' dag' : ' dagen') + ' geleden';
+  }
+  window.mxAgo = ago;
+
+  // ---------- Dagelijks bijwerken (op de achtergrond) ----------
+  let refreshing = false;
+  async function refreshPrices(){
+    if(refreshing || typeof itemsData === 'undefined' || !itemsData.length) return;
+    try{ const last = +localStorage.getItem('mx_cm_refresh') || 0; if(Date.now() - last < 6 * HOUR) return; }catch(e){}
+    refreshing = true;
+    const todo = itemsData.filter(it => it.status === 'voorraad' && priceable(it) && (it.tcgLid || it.cardNumber) && (!it.cm || !it.cm.at || Date.now() - it.cm.at > 20 * HOUR))
+      .sort((a, b) => ((a.cm && a.cm.at) || 0) - ((b.cm && b.cm.at) || 0)).slice(0, 250);
+    let i = 0;
+    async function worker(){
+      while(i < todo.length){
+        const it = todo[i++];
+        const cm = await mxFetchCm(itemInfo(it));
+        const upd = {};
+        if(cm){ upd.cm = cm; if(it.priceAuto){ const p = mxRound(cm.trend); if(p != null && p !== +it.sellingPrice) upd.sellingPrice = p; } }
+        else upd.cm = Object.assign({}, it.cm || {}, { at: Date.now(), missing: true });
+        await db.ref('items/' + it.id).update(upd).catch(() => {});
+        await new Promise(r => setTimeout(r, 150));
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    try{ localStorage.setItem('mx_cm_refresh', String(Date.now())); }catch(e){}
+    refreshing = false;
+  }
+  setTimeout(function wait(){ if(typeof itemsData !== 'undefined' && itemsData.length) refreshPrices(); else setTimeout(wait, 3000); }, 6000);
+
+  // ---------- Nieuwe kaart: Cardmarket-prijs voorstellen ----------
+  let addCm = null, addAuto = false, addKey = '';
+  const sellInp = () => document.getElementById('fSelling');
+  function hintBox(){
+    let h = document.getElementById('mxAddCm');
+    if(!h){
+      h = document.createElement('div'); h.id = 'mxAddCm'; h.className = 'mx-cm-hint';
+      const f = sellInp().closest('.field-row') || sellInp().closest('.field');
+      f.insertAdjacentElement('afterend', h);
+    }
+    return h;
+  }
+  function renderHint(state){
+    const h = hintBox();
+    if(state === 'loading'){ h.innerHTML = '<span class="mx-dot"></span>Cardmarket-prijs ophalen…'; return; }
+    if(!addCm){ h.innerHTML = state === 'none' ? 'Geen Cardmarket-prijs gevonden. Vul zelf een prijs in.' : ''; return; }
+    h.innerHTML = '<div class="mx-cm-row"><span class="mx-cm-label">Cardmarket</span><strong>' + eur(addCm.trend) + '</strong>' +
+      (addCm.avg7 ? '<span>7d ' + eur(addCm.avg7) + '</span>' : '') + (addCm.low ? '<span>vanaf ' + eur(addCm.low) + '</span>' : '') + '</div>' +
+      '<label class="mx-auto"><input type="checkbox" id="mxAddAuto"' + (addAuto ? ' checked' : '') + '> Prijs automatisch Cardmarket laten volgen</label>';
+    document.getElementById('mxAddAuto').onchange = e => { addAuto = e.target.checked; if(addAuto){ sellInp().value = mxRound(addCm.trend); } };
+  }
+  function resetAdd(){ addCm = null; addAuto = false; addKey = ''; const h = document.getElementById('mxAddCm'); if(h) h.innerHTML = ''; }
+  setInterval(() => {
+    const ov = document.getElementById('addModalOverlay');
+    if(!ov || ov.classList.contains('hidden')){ if(addKey) resetAdd(); return; }
+    if(typeof selectedTcg === 'undefined' || !selectedTcg || !selectedTcg.set) return;
+    const key = selectedTcg.set + '-' + selectedTcg.lid;
+    if(key === addKey) return;
+    addKey = key; addCm = null; renderHint('loading');
+    mxFetchCm({ setId: selectedTcg.set, lid: selectedTcg.lid, name: document.getElementById('fName').value, number: document.getElementById('fNumber').value }).then(cm => {
+      if(addKey !== key) return;
+      addCm = cm;
+      if(cm && (sellInp().value === '' || +sellInp().value === 0) && !editingItemId){ sellInp().value = mxRound(cm.trend); addAuto = true; }
+      renderHint(cm ? 'ok' : 'none');
+    });
+  }, 400);
+  document.addEventListener('input', e => { if(e.target && e.target.id === 'fSelling' && addAuto){ addAuto = false; const c = document.getElementById('mxAddAuto'); if(c) c.checked = false; } });
+  window.mxAddFields = function(){
+    const o = {};
+    if(addCm) o.cm = addCm;
+    if(addCm) o.priceAuto = !!addAuto;
+    if(!editingItemId && !addCm && !(+sellInp().value)) o.priceAuto = false;
+    if(addAuto && addCm) o.sellingPrice = mxRound(addCm.trend);
+    return o;
+  };
+  document.getElementById('addForm').addEventListener('submit', () => setTimeout(resetAdd, 50));
+
+  // ---------- Prijsblok in de kaartdetails ----------
+  function detailBox(){
+    let b = document.getElementById('mxPriceBox');
+    if(!b){
+      b = document.createElement('div'); b.id = 'mxPriceBox'; b.className = 'mx-price-box';
+      document.querySelector('#detailModalOverlay .detail-fields').insertAdjacentElement('afterend', b);
+    }
+    return b;
+  }
+  function liveItem(id){ return itemsData.find(x => x && x.id === id); }
+  function renderDetailPrice(it){
+    const b = detailBox();
+    if(!it){ b.innerHTML = ''; return; }
+    const cm = it.cm && it.cm.trend ? it.cm : null;
+    b.innerHTML =
+      '<div class="mx-pb-head"><label for="mxOwnPrice">Jouw verkoopprijs</label>' + (it.priceAuto ? '<span class="mx-pill">Volgt Cardmarket</span>' : '') + '</div>' +
+      '<div class="mx-pb-edit"><span class="mx-euro">€</span><input id="mxOwnPrice" type="number" inputmode="decimal" step="0.01" min="0" value="' + (it.sellingPrice != null ? it.sellingPrice : '') + '">' +
+      '<button type="button" class="btn-primary" id="mxSavePrice">Opslaan</button></div>' +
+      (priceable(it) ? (cm
+        ? '<div class="mx-cm-card"><div class="mx-cm-top"><span class="mx-cm-label">Cardmarket</span><span class="mx-cm-ago">' + ago(cm.at) + '</span></div>' +
+          '<div class="mx-cm-grid"><div><span>Trend</span><strong>' + eur(cm.trend) + '</strong></div><div><span>7 dagen</span><strong>' + (cm.avg7 ? eur(cm.avg7) : '—') + '</strong></div><div><span>30 dagen</span><strong>' + (cm.avg30 ? eur(cm.avg30) : '—') + '</strong></div><div><span>Vanaf</span><strong>' + (cm.low ? eur(cm.low) : '—') + '</strong></div></div>' +
+          '<div class="mx-cm-actions"><button type="button" class="btn-ghost" id="mxUseCm">Gebruik ' + eur(mxRound(cm.trend)) + '</button>' +
+          '<button type="button" class="btn-ghost" id="mxAutoToggle">' + (it.priceAuto ? 'Niet meer automatisch' : 'Automatisch volgen') + '</button>' +
+          '<button type="button" class="btn-ghost mx-icon-btn" id="mxRefreshCm" aria-label="Prijs opnieuw ophalen" title="Opnieuw ophalen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>'
+        : '<div class="mx-cm-card mx-cm-empty"><span>' + (it.cm && it.cm.missing ? 'Geen Cardmarket-prijs gevonden voor deze kaart.' : 'Nog geen Cardmarket-prijs.') + '</span><button type="button" class="btn-ghost" id="mxRefreshCm">Ophalen</button></div>') : '');
+    const inp = document.getElementById('mxOwnPrice');
+    const save = () => {
+      const v = parseFloat(String(inp.value).replace(',', '.'));
+      if(isNaN(v) || v < 0){ inp.focus(); return; }
+      db.ref('items/' + it.id).update({ sellingPrice: v, priceAuto: false }).then(() => showToast('Prijs bewaard: ' + eur(v), 'success', 1800));
+      document.getElementById('detailSelling').textContent = eur(v);
+    };
+    document.getElementById('mxSavePrice').onclick = save;
+    inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); save(); inp.blur(); } };
+    const use = document.getElementById('mxUseCm');
+    if(use) use.onclick = () => { const v = mxRound(cm.trend); inp.value = v; db.ref('items/' + it.id).update({ sellingPrice: v }).then(() => showToast('Cardmarket-prijs gebruikt: ' + eur(v), 'success', 1800)); document.getElementById('detailSelling').textContent = eur(v); };
+    const tog = document.getElementById('mxAutoToggle');
+    if(tog) tog.onclick = () => { const on = !it.priceAuto; const upd = { priceAuto: on }; if(on) upd.sellingPrice = mxRound(cm.trend); db.ref('items/' + it.id).update(upd).then(() => { const n = liveItem(it.id); if(n) renderDetailPrice(n); }); };
+    const ref = document.getElementById('mxRefreshCm');
+    if(ref) ref.onclick = async () => {
+      ref.disabled = true; ref.classList.add('mx-spin');
+      const c = await mxFetchCm(itemInfo(it));
+      const upd = { cm: c || Object.assign({}, it.cm || {}, { at: Date.now(), missing: true }) };
+      if(c && it.priceAuto) upd.sellingPrice = mxRound(c.trend);
+      await db.ref('items/' + it.id).update(upd).catch(() => {});
+      const n = liveItem(it.id); if(n) renderDetailPrice(n);
+    };
+  }
+  const _openDetail = openDetailModal;
+  openDetailModal = function(item){ _openDetail(item); renderDetailPrice(item); if(priceable(item) && (!item.cm || Date.now() - (item.cm.at || 0) > 20 * HOUR)) mxFetchCm(itemInfo(item)).then(c => { if(!c) return; const upd = { cm: c }; if(item.priceAuto) upd.sellingPrice = mxRound(c.trend); db.ref('items/' + item.id).update(upd).then(() => { const n = liveItem(item.id); if(n && currentDetailItem && currentDetailItem.id === n.id) renderDetailPrice(n); }); }); };
+
+  // ---------- Prijsvelden: tikken = alles selecteren, typen vervangt meteen ----------
+  document.addEventListener('focusin', e => {
+    const t = e.target;
+    if(!t || t.tagName !== 'INPUT') return;
+    if(t.type === 'number' || t.inputMode === 'decimal' || t.inputMode === 'numeric'){
+      t._mxSel = true;
+      setTimeout(() => { try{ t.select(); }catch(err){} }, 0);
+    }
+  });
+  document.addEventListener('click', e => { const t = e.target; if(t && t._mxSel){ t._mxSel = false; try{ t.select(); }catch(err){} } }, true);
+  document.addEventListener('focusout', e => { if(e.target) e.target._mxSel = false; });
+
+  // ---------- Foto's: meerdere bronnen, eerste die echt laadt ----------
+  function probe(url){ return new Promise(res => { const im = new Image(); let done = false; const fin = ok => { if(!done){ done = true; res(ok); } }; im.onload = () => fin(im.naturalWidth > 20); im.onerror = () => fin(false); setTimeout(() => fin(false), 7000); im.src = url; }); }
+  function limitlessUrl(setId, lid, size){
+    const code = SET_CODES[setId]; if(!code || lid == null) return null;
+    const n = /^\d+$/.test(String(lid)) ? String(parseInt(lid, 10)).padStart(3, '0') : String(lid);
+    return 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/' + code + '/' + code + '_' + n + '_R_EN_' + size + '.png';
+  }
+  const _fallback = cardFallbackImage;
+  const probeCache = {};
+  cardFallbackImage = async function(c){
+    if(!c) return null;
+    const key = c.id;
+    if(probeCache[key] !== undefined) return probeCache[key];
+    const cands = [];
+    try{ const a = await _fallback(c); if(a) cands.push(a); }catch(e){}
+    const sid = tcgCardSetId(c), lid = c.localId;
+    const lg = limitlessUrl(sid, lid, 'LG');
+    if(lg) cands.push({ small: limitlessUrl(sid, lid, 'SM'), large: lg });
+    for(const x of cands){ if(await probe(x.small || x.large)){ probeCache[key] = x; return x; } }
+    probeCache[key] = null;
+    return null;
+  };
+
+  // ---------- Eigen foto (voor kaarten zonder foto of om te vervangen) ----------
+  function shrink(file){
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => { const im = new Image(); im.onload = () => {
+        const max = 640, s = Math.min(1, max / Math.max(im.width, im.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        res(cv.toDataURL('image/jpeg', 0.82));
+      }; im.onerror = rej; im.src = r.result; };
+      r.onerror = rej; r.readAsDataURL(file);
+    });
+  }
+  function photoInput(cb){
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment');
+    i.onchange = async () => { const f = i.files && i.files[0]; if(!f) return; try{ cb(await shrink(f)); }catch(e){ showToast('Foto kon niet geladen worden', 'error', 2500); } };
+    i.click();
+  }
+  // In het formulier "Item toevoegen"
+  (function(){
+    const anchor = document.getElementById('fPicked');
+    const row = document.createElement('div'); row.className = 'mx-photo-row';
+    row.innerHTML = '<div class="mx-photo-prev" id="mxPhotoPrev"></div><div class="mx-photo-txt"><strong>Geen foto of de verkeerde?</strong><span>Maak zelf een foto van de kaart.</span></div><button type="button" class="btn-ghost" id="mxPhotoBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto</button>';
+    anchor.insertAdjacentElement('afterend', row);
+    const prev = () => { const p = document.getElementById('mxPhotoPrev'); p.style.backgroundImage = selectedImage ? 'url("' + selectedImage + '")' : ''; p.classList.toggle('has', !!selectedImage); };
+    document.getElementById('mxPhotoBtn').onclick = () => photoInput(data => { selectedImage = data; prev(); showToast('Foto toegevoegd', 'success', 1600); });
+    setInterval(() => { const ov = document.getElementById('addModalOverlay'); if(ov && !ov.classList.contains('hidden')) prev(); }, 700);
+  })();
+  // In de kaartdetails
+  (function(){
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-ghost'; btn.id = 'mxDetailPhoto'; btn.textContent = 'Foto wijzigen';
+    const acts = document.querySelector('#detailModalOverlay .modal-actions');
+    acts.insertBefore(btn, document.getElementById('editItemBtn'));
+    btn.onclick = () => { const it = currentDetailItem; if(!it) return; photoInput(data => { db.ref('items/' + it.id).update({ image: data }).then(() => showToast('Foto bewaard', 'success', 1800)); }); };
+  })();
+})();
 </script>
 </body>
 </html>
