@@ -694,6 +694,25 @@
   .mx-photo-row .btn-ghost{ min-height:44px; padding:0 14px; }
   @media (max-width:520px){ .mx-cm-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (prefers-reduced-motion: reduce){ .mx-dot, .mx-spin svg{ animation:none; } }
+
+  /* ===== Lijst en archief ===== */
+  .arch-table-wrap{ max-height:52vh; overflow:auto; border:1px solid var(--line); border-radius:14px; }
+  .arch-table{ width:100%; border-collapse:collapse; font-size:.92rem; }
+  .arch-table th{ position:sticky; top:0; background:var(--surface-raised); text-align:left; font-size:.78rem; color:var(--muted); font-weight:700; padding:10px 12px; }
+  .arch-table td{ padding:10px 12px; border-top:1px solid var(--line); vertical-align:top; }
+  .arch-table td span{ display:block; color:var(--muted); font-size:.8rem; }
+  .arch-table tfoot td{ font-weight:800; background:var(--surface-raised); }
+  .arch-num{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .arch-muted{ color:var(--muted); }
+  .arch-code{ white-space:nowrap; font-size:.8rem; color:var(--muted); }
+  .arch-note{ margin:10px 2px 0; font-size:.88rem; color:var(--muted); }
+  .arch-info{ margin-top:14px; padding:12px 14px; border-radius:14px; background:var(--surface-raised); font-size:.9rem; line-height:1.5; }
+  .arch-restore{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; font-size:.9rem; }
+  .status-pill.arch{ background:var(--surface-sunk); color:var(--muted); }
+  #archOverlay .modal-actions{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+  #archOverlay .modal-actions > *{ width:100%; padding:0 8px; white-space:nowrap; }
+  #archOverlay #archDo{ grid-column:1 / -1; order:9; }
+  @media (max-width:520px){ .arch-code{ display:none; } }
 </style>
 </head>
 <body>
@@ -2965,7 +2984,7 @@
           const sub = isBulk ? 'Bulk' : [i.set, i.cardNumber, i.itemType === 'Slab' ? ((i.gradingCompany || '') + ' ' + (i.grade || '')).trim() : i.condition].filter(Boolean).map(escHtml).join(' · ');
           return '<div class="buy-row">' + (i.image ? '<img src="' + escHtml(i.image) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<div class="buy-ph"></div>') +
             '<div class="buy-main"><div class="buy-name">' + escHtml(i.name) + '</div><div class="buy-meta">' + sub + '</div>' +
-            (isBulk ? '' : '<span class="status-pill ' + (i.status === 'verkocht' ? 'sold' : 'stock') + '">' + (i.status === 'verkocht' ? 'Verkocht' : 'Op voorraad') + '</span>') + '</div>' +
+            (isBulk ? '' : '<span class="status-pill ' + (i.status === 'verkocht' ? 'sold' : i.status === 'archief' ? 'arch' : 'stock') + '">' + (i.status === 'verkocht' ? 'Verkocht' : i.status === 'archief' ? 'Gearchiveerd' : 'Op voorraad') + '</span>') + '</div>' +
             '<div class="buy-prices"><div>Betaald <strong>' + priceOrDash(i.purchasePrice) + '</strong></div>' + (ad.marketPrice != null ? '<div class="buy-meta">CM ' + eur(ad.marketPrice) + '</div>' : '') + (isBulk ? '' : '<div class="buy-meta">Verkoop ' + eur(i.sellingPrice) + '</div>') + '</div></div>';
         }).join('');
         return '<details class="fair-card"><summary><div class="event-date-badge"><div class="event-day">' + d.getDate() + '</div><div class="event-month">' + d.toLocaleDateString('nl-BE', { month: 'short' }).toUpperCase() + '</div></div>' +
@@ -3410,7 +3429,7 @@
       group: g,
       rows: g.items.map(it => {
         const ad = it.acquisitionDetails || {};
-        return { id: it.id, orig: it, name: it.name, sub: [it.set, it.cardNumber].filter(Boolean).join(' · '), image: it.image || '', sold: it.status === 'verkocht',
+        return { id: it.id, orig: it, name: it.name, sub: [it.set, it.cardNumber].filter(Boolean).join(' · '), image: it.image || '', sold: it.status === 'verkocht', arch: it.status === 'archief',
           type: it.itemType, cond: it.condition || 'NM',
           cm: ad.marketPrice != null ? String(ad.marketPrice) : '', pct: ad.percentage != null ? String(ad.percentage) : '',
           paid: it.purchasePrice != null ? String(it.purchasePrice) : '', sell: it.sellingPrice != null ? String(it.sellingPrice) : '', del: false };
@@ -3437,7 +3456,7 @@
           <div style="flex:1; min-width:0;">
             <div class="cs-name">${escHtml(r.name)}</div>
             <div class="cs-set">${escHtml(r.sub)}</div>
-            <span class="status-pill ${r.sold ? 'sold' : 'stock'}">${r.sold ? 'Verkocht' : 'Op voorraad'}</span>
+            <span class="status-pill ${r.sold ? 'sold' : r.arch ? 'arch' : 'stock'}">${r.sold ? 'Verkocht' : r.arch ? 'Gearchiveerd' : 'Op voorraad'}</span>
           </div>
           ${r.sold ? '' : `<button type="button" class="btn-ghost bk-remove be-del">${r.del ? 'Terugzetten' : 'Verwijderen'}</button>`}
         </div>
@@ -3504,7 +3523,7 @@
   });
 
   // ===== Versiecontrole: meldt het als er een nieuwere versie online staat (tegen oude, bewaarde pagina's) =====
-  const APP_VERSION = '2026-12-29-1800';
+  const APP_VERSION = '2026-12-29-1640b';
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       if(v && v.version && v.version !== APP_VERSION) document.getElementById('updateBanner').classList.remove('hidden');
@@ -4186,6 +4205,101 @@
     acts.insertBefore(btn, document.getElementById('editItemBtn'));
     btn.onclick = () => { const it = currentDetailItem; if(!it) return; photoInput(data => { db.ref('items/' + it.id).update({ image: data }).then(() => showToast('Foto bewaard', 'success', 1800)); }); };
   })();
+})();
+</script>
+
+<script>
+/* ===== Lijst met aankoopprijzen + voorraad archiveren (per gebruiker) ===== */
+(function(){
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay hidden'; ov.id = 'archOverlay';
+  ov.innerHTML = '<div class="modal wide" style="max-width:760px;">' +
+    '<h2>Lijst en archief</h2><div class="modal-sub" id="archSub">—</div>' +
+    '<div id="archBody"></div>' +
+    '<div class="modal-actions">' +
+      '<button type="button" class="btn-ghost" id="archClose">Sluiten</button>' +
+      '<button type="button" class="btn-ghost" id="archCopy">Kopiëren</button>' +
+      '<button type="button" class="btn-ghost" id="archCsv">Downloaden</button>' +
+      '<button type="button" class="btn-primary" id="archDo">Alles archiveren</button>' +
+    '</div></div>';
+  document.body.appendChild(ov);
+
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn-ghost'; btn.id = 'openArchBtn';
+  btn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg><span>Lijst en archief</span>';
+  const lb = document.getElementById('openLabelsBtn');
+  lb.insertAdjacentElement('afterend', btn);
+
+  const num = v => (v === '' || v == null || isNaN(parseFloat(v))) ? null : +parseFloat(v);
+  const stock = () => itemsData.filter(i => i && i.status === 'voorraad' && i.owner === activeInitial);
+  const archived = () => itemsData.filter(i => i && i.status === 'archief' && i.owner === activeInitial);
+  const withBuy = list => list.filter(i => num(i.purchasePrice) != null && num(i.purchasePrice) > 0);
+  const day = ts => ts ? new Date(ts).toLocaleDateString('nl-BE') : '';
+  let listed = false;
+
+  function render(){
+    const st = stock(), wb = withBuy(st), arch = archived();
+    const tot = wb.reduce((t, i) => t + num(i.purchasePrice), 0);
+    document.getElementById('archSub').textContent = activeUserName() + ': ' + st.length + (st.length === 1 ? ' kaart' : ' kaarten') + ' op voorraad, ' + wb.length + ' met een aankoopprijs (samen ' + eur(tot) + ').';
+    const rows = wb.slice().sort((a, b) => num(b.purchasePrice) - num(a.purchasePrice)).map(i =>
+      '<tr><td class="arch-code">' + escHtml(i.barcode || i.id) + '</td><td><strong>' + escHtml(i.name || '') + '</strong><span>' + escHtml([i.set, i.cardNumber].filter(Boolean).join(' · ')) + '</span></td>' +
+      '<td class="arch-num">' + eur(i.purchasePrice) + '</td><td class="arch-num arch-muted">' + eur(i.sellingPrice) + '</td></tr>').join('');
+    document.getElementById('archBody').innerHTML =
+      (wb.length ? '<div class="arch-table-wrap"><table class="arch-table"><thead><tr><th class="arch-code">Barcode</th><th>Kaart</th><th class="arch-num">Aankoop</th><th class="arch-num">Verkoop</th></tr></thead><tbody>' + rows +
+        '</tbody><tfoot><tr><td class="arch-code"></td><td>Totaal ' + wb.length + (wb.length === 1 ? ' kaart' : ' kaarten') + '</td><td class="arch-num">' + eur(tot) + '</td><td></td></tr></tfoot></table></div>'
+        : '<div class="empty-state" style="padding:24px;">Geen kaarten op voorraad met een aankoopprijs.</div>') +
+      (st.length - wb.length ? '<p class="arch-note">' + (st.length - wb.length) + (st.length - wb.length === 1 ? ' kaart heeft' : ' kaarten hebben') + ' geen aankoopprijs en staan niet in de lijst. Ze worden wel mee gearchiveerd.</p>' : '') +
+      '<div class="arch-info"><strong>Wat doet archiveren?</strong> De kaarten verdwijnen uit je voorraad, de voorraadwaarde en Verkopen. Ze blijven bewaard in Historiek → Aankopen, dus je aankopen en de inkoop per beurs blijven kloppen. Je kan ze altijd terugzetten.</div>' +
+      (arch.length ? '<div class="arch-restore"><span>' + arch.length + (arch.length === 1 ? ' kaart staat' : ' kaarten staan') + ' in het archief.</span><button type="button" class="btn-ghost" id="archRestore">Alles terugzetten</button></div>' : '');
+    const doBtn = document.getElementById('archDo');
+    doBtn.disabled = !st.length;
+    doBtn.textContent = st.length ? 'Alles archiveren (' + st.length + ')' : 'Niets te archiveren';
+    const r = document.getElementById('archRestore');
+    if(r) r.onclick = () => {
+      const list = archived();
+      if(!confirm(list.length + (list.length === 1 ? ' kaart' : ' kaarten') + ' terug in de voorraad zetten?')) return;
+      Promise.all(list.map(i => db.ref('items/' + i.id).update({ status: 'voorraad', archivedAt: null }))).then(() => { showToast('Teruggezet in de voorraad', 'success', 2200); setTimeout(render, 300); });
+    };
+  }
+
+  function csvText(sep){
+    const st = stock(), wb = withBuy(st);
+    const f = v => { v = v == null ? '' : String(v); return /[";\n\t]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const money = v => num(v) == null ? '' : num(v).toFixed(2).replace('.', ',');
+    const head = ['Barcode', 'Naam', 'Set', 'Nummer', 'Type', 'Conditie', 'Aankoopprijs', 'Verkoopprijs', 'Toegevoegd op'];
+    const lines = [head.join(sep)].concat(wb.slice().sort((a, b) => num(b.purchasePrice) - num(a.purchasePrice)).map(i =>
+      [i.barcode || i.id, i.name, i.set, i.cardNumber, i.itemType, i.itemType === 'Slab' ? ((i.gradingCompany || '') + ' ' + (i.grade || '')).trim() : (i.condition || ''), money(i.purchasePrice), money(i.sellingPrice), day(i.createdAt)].map(f).join(sep)));
+    return lines.join('\n');
+  }
+
+  btn.addEventListener('click', () => { listed = false; render(); ov.classList.remove('hidden'); });
+  document.getElementById('archClose').onclick = () => ov.classList.add('hidden');
+  document.getElementById('archCsv').onclick = () => {
+    const blob = new Blob(['\ufeff' + csvText(';')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Aankoopprijzen ' + activeUserName() + ' ' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    listed = true; showToast('Lijst gedownload', 'success', 2000);
+  };
+  document.getElementById('archCopy').onclick = () => {
+    const t = csvText('\t');
+    const done = () => { listed = true; showToast('Lijst gekopieerd. Plak hem in Excel of Google Sheets.', 'success', 2800); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => fallback());
+    else fallback();
+    function fallback(){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){} ta.remove(); }
+  };
+  document.getElementById('archDo').onclick = () => {
+    const st = stock();
+    if(!st.length) return;
+    if(!listed && !confirm('Je hebt de lijst nog niet gedownload of gekopieerd. Toch verdergaan?')) return;
+    if(!confirm(st.length + (st.length === 1 ? ' kaart' : ' kaarten') + ' van ' + activeUserName() + ' archiveren? Ze verdwijnen uit de voorraad, maar je kan ze terugzetten.')) return;
+    const ts = Date.now();
+    Promise.all(st.map(i => db.ref('items/' + i.id).update({ status: 'archief', archivedAt: ts })))
+      .then(() => { showToast(st.length + (st.length === 1 ? ' kaart' : ' kaarten') + ' gearchiveerd', 'success', 2600); setTimeout(render, 300); })
+      .catch(err => { console.error(err); showToast('Archiveren mislukt, probeer opnieuw', 'error', 3000); });
+  };
 })();
 </script>
 </body>
