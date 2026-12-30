@@ -1538,11 +1538,24 @@
   // Cardmarket-productnummers per kaart (uit de open TCGdex-database; bestand cardmarket-ids.json in de site)
   let cmIdsPromise = null;
   function cmLoadIds(){
-    if(!cmIdsPromise) cmIdsPromise = fetch('cardmarket-ids.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    if(!cmIdsPromise) cmIdsPromise = Promise.all([
+      fetch('cardmarket-ids.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      cmLoadDaily().then(d => (d && d.ids) || {})
+    ]).then(([old, daily]) => { const m = {}; [old, daily].forEach(src => Object.keys(src).forEach(s => { m[s] = Object.assign(m[s] || {}, src[s]); })); return m; });
     return cmIdsPromise;
   }
   // Productnummers die TCGdex aan meer dan één kaart koppelt (bv. Sylveon EX RC21 en RC32): niet betrouwbaar
   const CM_BAD_IDS = new Set([273539,273543,273550,273554,273556,273560,273566,273569,273571,273576,273582,273584,273586,273590,273594,273599,273601,273607,273611,273615,273617,273622,273624,273627,273634,273636,273638,273647,273651,273655,273656,273664,273665,273672,273673,274142,274151,274152,274153,274154,274171,274285,274286,274287,274288,274404,274410,274417,274428,274431,274446,274453,274456,274480,274512,274513,274514,274515,274516,274517,274518,274519,274520,274521,274522,274523,274524,274526,274527,274528,274589,274592,274593,274599,274600,274876,274877,274878,274879,274880,274881,274882,274883,274884,274885,274886,274887,274888,274889,274890,274891,274892,274893,274894,274896,274897,274898,274899,274900,274901,274902,274903,274904,274905,274906,274907,274969,274972,274974,274979,275006,275009,275252,275264,275267,275272,275276,275277,275288,275301,275778,275779,275780,275781,275782,275783,275784,275785,275786,275787,275788,275789,275790,275791,275792,275793,275794,275795,275796,275797,275798,275799,275800,275801,275802,275803,275804,275805,275806,275807,275808,275809,275810,275811,275812,275813,275814,275815,275816,275817,275818,275819,275820,275821,275822,275823,275824,275825,275826,275827,275828,275829,275830,275831,275832,275833,275834,275835,275836,275837,275838,275839,275840,275841,275842,275843,275844,275845,275846,275847,275848,275849,275850,275851,275852,275853,275854,275855,275856,275857,275858,275859,275860,275861,275862,275863,275864,275865,275866,275871,275872,276419,276425,276635,276636,276637,276638,276639,276640,276778,276798,276804,276816,276820,276828,276973,276986,277048,277081,277227,277229,277236,277273,277687,277905,277908,278010,278012,278013,278016,278017,278020,278022,278023,278026,278028,278029,278054,278055,278056,278061,278099,278105,278111,278120,278126,278154,278155,278164,278207,278213,278232,278236,278243,278245,278260,278296,278297,278298,278299,278303,278332,278334,278340,278364,278419,278420,278421,278426,278430,278433,278435,278464,278547,278569,278570,278571,278572,278574,278689,278690,278691,278850,278861,278869,278870,278872,278876,278886,278888,278894,278896,278900,278902,278906,278908,278910,278912,278913,278934,278948,278950,278952,278976,278986,278992,279004,279008,279026,279083,279085,279096,279097,279098,279100,279101,279102,279103,279104,279105,279106,279107,279108,279109,279110,279111,279112,279113,279114,279115,279116,279117,279118,279119,279120,279121,279122,279123,279124,279125,279533,279556,279564,279584,279629,279631,279729,279730,280064,280065,280066,280067,280068,280069,280070,280071,280072,280073,280074,280075,280076,280077,280078,280079,280080,280081,280082,280083,280084,280085,280086,280087,280088,280089,280090,280091,280092,280093,281298,281338,281366,281383,281411,281413,281415,281417,281422,281424,281426,281433,281494,281501,281518,281524,281533,281536,281545,281547,281561,281571,281573,281576,281577,281668,281684,281718,281723,281733,281738,281752,281756,281759,281833,282675,282684,282694,282695,282699,282702,282713,282719,282721,282722,282726,282728,282730,282739,282745,282748,282760,282762,282764,284256,286253,286277,286297,286307,286314,286335,286354,286361,286377,286392,288197,288273,288282,288405,288464,288465,288475,288508,288515,288530,289556,289787,289804,289806,289809,289829,289836,289867,289869,289873,289875,289907,289925,289931,290534,290536,291480,291527,291531,291546,291547,291576,291578,293006,293189,293413,295149,295150,295296,295475,295476,296848,297232,297235,297241,297242,297243,297244,297245,297246,297247,297253,297254,297255,297256,297257,297258,297259,297260,297261,297478,297523,298284,298287,301167,301978,313448,315503,315504,315828,315829,315938,315946,315951,315962,315975,316007,316022,316026,316027,316030,316047,316054,316064,316066,316068,321166,321167,327207,327209,355526,355534,355541,355565,355597,355605,361254,361258,361277,361279,361312,361336,361344,361355,362810,363487,363506,364940,365573,365578,365679,365702,365706,365713,365722,365727,365751,365754,365797,365799,368851,368935,368944,368954,368965,369042,369044,369048,369353,369468,370785,370786,370787,370788,370790,371773,372298,372302,372318,372327,372355,372373,372383,372403,372442,377496,377529,387862,387967,387997,388002,388097,388137,388262,388372,388432,388527,388537,388547,388622,394597,397969,398504,398509,398514,398519,398524,398529,398534,398539,398544,398549,398554,398559,538808,538918,538968,552809,552849,552884,552954,552959,553219,553364,553429,553449,553491,553958,554190,554217,554275,576747,576755,670816,678788,709547]);
+  // Dagelijks bestand: elke kaart gekoppeld aan het juiste Cardmarket-product + officiële Cardmarket-prijzen
+  let cmDailyPromise = null;
+  function cmLoadDaily(){
+    if(!cmDailyPromise) cmDailyPromise = fetch('data/cm.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    return cmDailyPromise;
+  }
+  // Link uit een gecontroleerde lijst: geen extra controle nodig
+  function cmTrustedUrl(id){
+    return id ? 'https://www.cardmarket.com/en/Pokemon/Products?idProduct=' + id + '&sellerCountry=' + CM_SELLER_COUNTRIES + '&language=1&minCondition=2' : null;
+  }
   function cmIdUrl(id){
     if(!id || CM_BAD_IDS.has(+id)) return null;
     return 'https://www.cardmarket.com/en/Pokemon/Products?idProduct=' + id + '&sellerCountry=' + CM_SELLER_COUNTRIES + '&language=1&minCondition=2';
@@ -1589,7 +1602,7 @@
     const ids = await cmLoadIds();
     if(info.setId && info.lid){
       const bySet = ids[info.setId];
-      if(bySet && bySet[info.lid]) return cmIdUrl(bySet[info.lid]);
+      if(bySet && bySet[info.lid]) return cmTrustedUrl(bySet[info.lid]);
     }
     let c = null;
     if(info.setId && info.lid){
@@ -1606,7 +1619,7 @@
       return k ? cmIdUrl(bySet[k]) : null;
     }
     const sid = tcgCardSetId(c) || info.setId, lid = String(c.localId);
-    if(ids[sid] && ids[sid][lid]) return cmIdUrl(ids[sid][lid]);
+    if(ids[sid] && ids[sid][lid]) return cmTrustedUrl(ids[sid][lid]);
     // Nieuwere kaarten die nog niet in de lijst staan: productnummer van TCGdex zelf
     const r = await fetch('https://api.tcgdex.net/v2/en/cards/' + encodeURIComponent(sid + '-' + lid));
     const id = cmIdFromCard(r.ok ? await r.json() : null);
@@ -3527,7 +3540,7 @@
   });
 
   // ===== Versiecontrole: meldt het als er een nieuwere versie online staat (tegen oude, bewaarde pagina's) =====
-  const APP_VERSION = '2026-12-30-1400';
+  const APP_VERSION = '2026-12-30-1345';
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       if(v && v.version && v.version !== APP_VERSION) document.getElementById('updateBanner').classList.remove('hidden');
@@ -4012,8 +4025,20 @@
     const hits = (d.data || []).filter(c => c.cardmarket && c.cardmarket.prices && nameKey(c.name) === nameKey(name));
     return hits.length === 1 ? ptcgResult(hits[0]) : null;   // bij twijfel liever geen prijs dan een foute
   }
+  async function fromDaily(setId, lid){
+    const d = await cmLoadDaily();
+    if(!d || !d.ids || !d.ids[setId]) return null;
+    const pid = d.ids[setId][lid];
+    const p = pid && d.prices && d.prices[pid];
+    if(!p) return null;
+    const v = i => (p[i] != null && +p[i] > 0) ? +p[i] : null;
+    const trend = v(0) || v(2) || v(4); if(!trend) return null;
+    return { trend, avg1: v(1), avg7: v(2), avg30: v(3), low: null, reverse: v(5), idProduct: pid, src: 'cardmarket', updated: d.updated || null, v: 3, at: Date.now() };
+  }
   async function mxFetchCm(info){
     let res = null;
+    try{ if(info.setId && info.lid) res = await fromDaily(info.setId, info.lid); }catch(e){}
+    if(res) return res;
     try{ if(info.setId && info.lid) res = await fromTcgdex(info.setId, info.lid); }catch(e){}
     if(!res){ try{ if(info.setId && info.lid) res = await fromPtcgId(info.setId, info.lid, info.name); }catch(e){} }
     if(!res && !(info.setId && info.lid)){ try{ res = await fromPtcg(info.name, info.number); }catch(e){} }
@@ -4036,9 +4061,9 @@
   let refreshing = false;
   async function refreshPrices(){
     if(refreshing || typeof itemsData === 'undefined' || !itemsData.length) return;
-    try{ const last = +localStorage.getItem('mx_cm_refresh2') || 0; if(Date.now() - last < 6 * HOUR) return; }catch(e){}
+    try{ const last = +localStorage.getItem('mx_cm_refresh3') || 0; if(Date.now() - last < 6 * HOUR) return; }catch(e){}
     refreshing = true;
-    const todo = itemsData.filter(it => it.status === 'voorraad' && priceable(it) && (it.tcgLid || it.cardNumber) && (!it.cm || !it.cm.at || (it.cm.v || 0) < 2 || Date.now() - it.cm.at > 20 * HOUR))
+    const todo = itemsData.filter(it => it.status === 'voorraad' && priceable(it) && (it.tcgLid || it.cardNumber) && (!it.cm || !it.cm.at || (it.cm.v || 0) < 3 || Date.now() - it.cm.at > 20 * HOUR))
       .sort((a, b) => ((a.cm && a.cm.at) || 0) - ((b.cm && b.cm.at) || 0)).slice(0, 600);
     let i = 0;
     async function worker(){
@@ -4053,7 +4078,7 @@
       }
     }
     await Promise.all([worker(), worker(), worker()]);
-    try{ localStorage.setItem('mx_cm_refresh2', String(Date.now())); }catch(e){}
+    try{ localStorage.setItem('mx_cm_refresh3', String(Date.now())); }catch(e){}
     refreshing = false;
   }
   setTimeout(function wait(){ if(typeof itemsData !== 'undefined' && itemsData.length) refreshPrices(); else setTimeout(wait, 3000); }, 6000);
@@ -4126,7 +4151,7 @@
       (priceable(it) ? (cm
         ? '<div class="mx-cm-card"><div class="mx-cm-top"><span class="mx-cm-label">Cardmarket</span><span class="mx-cm-ago">' + ago(cm.at) + '</span></div>' +
           '<div class="mx-cm-grid"><div><span>Trend</span><strong>' + eur(cm.trend) + '</strong></div><div><span>7 dagen</span><strong>' + (cm.avg7 ? eur(cm.avg7) : '—') + '</strong></div><div><span>30 dagen</span><strong>' + (cm.avg30 ? eur(cm.avg30) : '—') + '</strong></div>' + (cm.low ? '<div><span>Vanaf (EX+)</span><strong>' + eur(cm.low) + '</strong></div>' : '<div><span>Reverse holo</span><strong>' + (cm.reverse ? eur(cm.reverse) : '—') + '</strong></div>') + '</div>' +
-          '<div class="mx-cm-note">Gemiddelde van alle verkopen op Cardmarket, alle condities samen. De exacte NM-prijs bij Belgische en Nederlandse verkopers zie je via de Cardmarket-knop.</div>' +
+          '<div class="mx-cm-note">' + (cm.src === 'cardmarket' ? 'Officiële Cardmarket-prijslijst, dagelijks bijgewerkt. ' : '') + 'Gemiddelde van alle verkopen op Cardmarket, alle condities samen. De exacte NM-prijs bij Belgische en Nederlandse verkopers zie je via de Cardmarket-knop.</div>' +
           '<div class="mx-cm-actions"><button type="button" class="btn-ghost" id="mxUseCm">Gebruik ' + eur(mxRound(cm.trend)) + '</button>' +
           '<button type="button" class="btn-ghost" id="mxAutoToggle">' + (it.priceAuto ? 'Niet meer automatisch' : 'Automatisch volgen') + '</button>' +
           '<button type="button" class="btn-ghost mx-icon-btn" id="mxRefreshCm" aria-label="Prijs opnieuw ophalen" title="Opnieuw ophalen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>'
@@ -4155,7 +4180,7 @@
     };
   }
   const _openDetail = openDetailModal;
-  openDetailModal = function(item){ _openDetail(item); renderDetailPrice(item); if(priceable(item) && (!item.cm || (item.cm.v || 0) < 2 || Date.now() - (item.cm.at || 0) > 20 * HOUR)) mxFetchCm(itemInfo(item)).then(c => { if(!c) return; const upd = { cm: c }; if(item.priceAuto) upd.sellingPrice = mxRound(c.trend); db.ref('items/' + item.id).update(upd).then(() => { const n = liveItem(item.id); if(n && currentDetailItem && currentDetailItem.id === n.id) renderDetailPrice(n); }); }); };
+  openDetailModal = function(item){ _openDetail(item); renderDetailPrice(item); if(priceable(item) && (!item.cm || (item.cm.v || 0) < 3 || Date.now() - (item.cm.at || 0) > 20 * HOUR)) mxFetchCm(itemInfo(item)).then(c => { if(!c) return; const upd = { cm: c }; if(item.priceAuto) upd.sellingPrice = mxRound(c.trend); db.ref('items/' + item.id).update(upd).then(() => { const n = liveItem(item.id); if(n && currentDetailItem && currentDetailItem.id === n.id) renderDetailPrice(n); }); }); };
 
   // ---------- Prijsvelden: tikken = alles selecteren, typen vervangt meteen ----------
   document.addEventListener('focusin', e => {
