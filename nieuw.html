@@ -682,6 +682,14 @@
   .mx-cm-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
   .mx-cm-grid span{ display:block; font-size:.72rem; color:var(--muted); font-weight:600; }
   .mx-cm-grid strong{ font-size:1rem; font-variant-numeric:tabular-nums; }
+  .watch-chip{ position:absolute; top:8px; left:8px; z-index:3; font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:999px; box-shadow:0 2px 6px rgba(21,16,46,.2); }
+  .watch-chip.up{ background:#0F8F69; color:#fff; } .watch-chip.down{ background:#C2261F; color:#fff; }
+  .chip.chip-watch:not(.active){ border-color:#E8A92B; color:#8A4B00; background:#FFF6E5; }
+  .watch-banner{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; margin:0 0 14px; padding:14px 16px; border-radius:16px; border:1px solid #F1D19A; background:#FFF6E5; color:#5C3300; cursor:pointer; font:inherit; }
+  .watch-banner strong{ font-size:1rem; } .watch-banner span{ font-size:.88rem; }
+  .watch-note{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:10px 12px; border-radius:12px; font-size:.86rem; }
+  .watch-note div{ display:flex; flex-direction:column; } .watch-note .btn-ghost{ min-height:40px; padding:0 12px; font-size:.85rem; flex-shrink:0; }
+  .watch-note.up{ background:rgba(15,143,105,.14); } .watch-note.down{ background:rgba(194,38,31,.14); }
   .mx-cm-note{ margin-top:8px; font-size:.78rem; line-height:1.4; color:var(--muted); }
   .mx-cm-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
   .mx-cm-actions .btn-ghost{ min-height:42px; padding:0 14px; font-size:.9rem; }
@@ -998,6 +1006,7 @@
 
     <div class="section">
       <div class="section-head"><h2>Recente transacties</h2><button type="button" class="btn-link" id="dashAllHistBtn">Alles bekijken →</button></div>
+      <div id="watchBanner"></div>
       <div class="history-panel" id="historyPanel"><div class="empty-state">Nog geen transacties.</div></div>
     </div>
 
@@ -1538,7 +1547,7 @@
   let transactionsData = [];
   let activeInitial = 'B';
   let activeFilter = 'All';
-  const FILTERS = ['All','Raw','Slab','Sealed','NM','LP','MP','HP','DMG'];
+  const FILTERS = ['All','Nakijken','Raw','Slab','Sealed','NM','LP','MP','HP','DMG'];
 
   function activeUserName(){ return document.getElementById('activeUserName').textContent; }
   function genId(){
@@ -1573,6 +1582,7 @@
         <div class="card-monogram">${letter}</div>
         <div class="card-art-shine"></div>
         <span class="cond-chip">${condLabel(item)}</span>
+        ${(m => m ? `<span class="watch-chip ${m.diff > 0 ? 'up' : 'down'}">Nakijken ${moveLabel(m)}</span>` : '')(priceMove(item))}
         <span class="type-chip">${item.itemType}</span>
         ${item.itemType === 'Sealed' || item.itemType === 'Other' ? '' : cmLinkHTML({ name: item.name, setName: item.set || '', number: item.cardNumber || '', setId: item.tcgSet || '', lid: item.tcgLid || '' }, 'cm-chip', 'CM')}
       </div>
@@ -1589,11 +1599,27 @@
   }
 
   function renderFilterChips(){
-    document.getElementById('filterChips').innerHTML = FILTERS.map(f => `<button class="chip ${f===activeFilter?'active':''}" data-filter="${f}">${f}</button>`).join('');
+    const nWatch = itemsData.filter(i => i.owner === activeInitial && priceMove(i)).length;
+    document.getElementById('filterChips').innerHTML = FILTERS.filter(f => f !== 'Nakijken' || nWatch || activeFilter === 'Nakijken').map(f => `<button class="chip ${f===activeFilter?'active':''}${f==='Nakijken'?' chip-watch':''}" data-filter="${f}">${f==='Nakijken' ? 'Nakijken ' + nWatch : f}</button>`).join('');
     document.querySelectorAll('#filterChips .chip').forEach(c => c.addEventListener('click', () => { activeFilter = c.dataset.filter; renderFilterChips(); renderGrid(); }));
+  }
+  // Prijs opvolgen: de Cardmarket-trend op het moment dat jij de prijs nakeek, vergeleken met nu
+  const WATCH_PCT = 0.20, WATCH_MIN_EUR = 1;
+  function priceMove(it){
+    if(!it || it.status !== 'voorraad' || it.priceAuto || !it.cm || !it.cm.trend || (it.cm.v || 0) < 3 || !it.checkedTrend) return null;
+    const now = +it.cm.trend, then = +it.checkedTrend, diff = now - then, pct = diff / then;
+    if(Math.abs(pct) < WATCH_PCT || Math.abs(diff) < WATCH_MIN_EUR) return null;
+    return { now, then, diff, pct };
+  }
+  function moveLabel(m){ return (m.diff > 0 ? '+' : '−') + Math.round(Math.abs(m.pct) * 100) + '%'; }
+  function checkedFields(it, extra){
+    const o = Object.assign({ checkedAt: Date.now() }, extra || {});
+    if(it && it.cm && it.cm.trend) o.checkedTrend = +it.cm.trend;
+    return o;
   }
   function matchesFilter(item){
     if(activeFilter === 'All') return true;
+    if(activeFilter === 'Nakijken') return !!priceMove(item);
     if(['Raw','Slab','Sealed','Other'].includes(activeFilter)) return item.itemType === activeFilter;
     return item.condition === activeFilter;
   }
@@ -1626,7 +1652,17 @@
     return d.toLocaleDateString('nl-BE');
   }
 
+  function renderWatchBanner(){
+    const list = itemsData.filter(i => i.owner === activeInitial && priceMove(i));
+    const box = document.getElementById('watchBanner'); if(!box) return;
+    const sr = document.querySelector('#view-dashboard .stat-row'); if(sr && box.nextElementSibling !== sr) sr.parentNode.insertBefore(box, sr);
+    if(!list.length){ box.innerHTML = ''; return; }
+    const up = list.filter(i => priceMove(i).diff > 0).length, down = list.length - up;
+    box.innerHTML = '<button type="button" class="watch-banner" id="watchBannerBtn"><strong>' + list.length + (list.length === 1 ? ' kaart' : ' kaarten') + ' nakijken</strong><span>De Cardmarket-trend is sterk veranderd sinds je de prijs nakeek' + (up && down ? ' (' + up + ' gestegen, ' + down + ' gedaald)' : up ? ' (gestegen)' : ' (gedaald)') + '.</span></button>';
+    document.getElementById('watchBannerBtn').onclick = () => { activeFilter = 'Nakijken'; renderFilterChips(); document.querySelector('.nav-link[data-page="inventaris"]').click(); };
+  }
   function renderDashboard(){
+    renderWatchBanner();
     document.getElementById('dashOwnerName').textContent = activeUserName();
     const allStock = itemsData.filter(i => i.status === 'voorraad' && i.owner === activeInitial);
     document.getElementById('statTotalCards').textContent = allStock.length;
@@ -2583,6 +2619,8 @@
     else if(selectedTcg && selectedTcg.set){ baseFields.tcgSet = selectedTcg.set; baseFields.tcgLid = selectedTcg.lid; }
 
     if(editingItemId){
+      const prev = itemsData.find(i => i.id === editingItemId);
+      if(prev && +prev.sellingPrice !== +baseFields.sellingPrice) Object.assign(baseFields, checkedFields(prev));
       db.ref('items/' + editingItemId).update(baseFields).catch(err => console.error('Opslaan mislukt:', err));
       editingItemId = null;
     } else {
@@ -3777,7 +3815,7 @@
   });
 
   // ===== Versiecontrole: meldt het als er een nieuwere versie online staat (tegen oude, bewaarde pagina's) =====
-  const APP_VERSION = '2026-12-30-1345';
+  const APP_VERSION = '2026-12-30-1430';
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       if(v && v.version && v.version !== APP_VERSION) document.getElementById('updateBanner').classList.remove('hidden');
@@ -3796,7 +3834,7 @@
     db.ref('items').on('value', snap => {
       const val = snap.val();
       itemsData = val ? Object.values(val) : [];
-      renderGrid(); renderDashboard(); refreshHistoryIfVisible();
+      renderFilterChips(); renderDashboard(); refreshHistoryIfVisible();
       scheduleItemRepair();
     }, err => { console.error('Items laadfout:', err); showToast(describeDbError(err, 'Laden'), 'error'); });
   }
@@ -4308,7 +4346,7 @@
         const it = todo[i++];
         const cm = await mxFetchCm(itemInfo(it));
         const upd = {};
-        if(cm){ upd.cm = cm; if(it.priceAuto){ const p = mxRound(cm.trend); if(p != null && p !== +it.sellingPrice) upd.sellingPrice = p; } }
+        if(cm){ upd.cm = cm; if(!it.checkedTrend && cm.v >= 3) upd.checkedTrend = cm.trend; if(it.priceAuto){ const p = mxRound(cm.trend); if(p != null && p !== +it.sellingPrice) upd.sellingPrice = p; } }
         else upd.cm = Object.assign({}, it.cm || {}, { at: Date.now(), missing: true });
         await db.ref('items/' + it.id).update(upd).catch(() => {});
         await new Promise(r => setTimeout(r, 150));
@@ -4319,6 +4357,13 @@
     refreshing = false;
   }
   setTimeout(function wait(){ if(typeof itemsData !== 'undefined' && itemsData.length) refreshPrices(); else setTimeout(wait, 3000); }, 6000);
+  setTimeout(function nudge(){
+    if(typeof itemsData === 'undefined' || !itemsData.length){ setTimeout(nudge, 3000); return; }
+    const n = itemsData.filter(i => i.owner === activeInitial && priceMove(i)).length;
+    let last = ''; try{ last = localStorage.getItem('mx_watch_day') || ''; }catch(e){}
+    const today = new Date().toDateString();
+    if(n && last !== today){ showToast(n + (n === 1 ? ' kaart' : ' kaarten') + ' nakijken: de Cardmarket-prijs is sterk veranderd.', 'info', 5000); try{ localStorage.setItem('mx_watch_day', today); }catch(e){} }
+  }, 9000);
 
   // ---------- Nieuwe kaart: Cardmarket-prijs voorstellen ----------
   let addCm = null, addAuto = false, addKey = '';
@@ -4363,6 +4408,7 @@
     if(addCm) o.priceAuto = !!addAuto;
     if(!editingItemId && !addCm && !(+sellInp().value)) o.priceAuto = false;
     if(addAuto && addCm) o.sellingPrice = mxRound(addCm.trend);
+    if(addCm && addCm.trend){ o.checkedTrend = +addCm.trend; o.checkedAt = Date.now(); }
     return o;
   };
   document.getElementById('addForm').addEventListener('submit', () => setTimeout(resetAdd, 50));
@@ -4382,6 +4428,7 @@
     if(!it){ b.innerHTML = ''; return; }
     const cm = it.cm && it.cm.trend && (it.cm.v || 0) >= 2 ? it.cm : null;
     b.innerHTML =
+      ((m => m ? '<div class="watch-note ' + (m.diff > 0 ? 'up' : 'down') + '"><div><strong>Cardmarket-trend ' + (m.diff > 0 ? 'gestegen' : 'gedaald') + ' ' + moveLabel(m) + '</strong><span>Van ' + eur(m.then) + ' naar ' + eur(m.now) + ' sinds je de prijs ' + (it.checkedAt ? 'nakeek op ' + new Date(it.checkedAt).toLocaleDateString('nl-BE') : 'toevoegde') + '.</span></div><button type="button" class="btn-ghost" id="mxPriceOk">Prijs klopt nog</button></div>' : '')(priceMove(it))) +
       '<div class="mx-pb-head"><label for="mxOwnPrice">Jouw verkoopprijs</label>' + (it.priceAuto ? '<span class="mx-pill">Volgt Cardmarket</span>' : '') + '</div>' +
       '<div class="mx-pb-edit"><span class="mx-euro">€</span><input id="mxOwnPrice" type="number" inputmode="decimal" step="0.01" min="0" value="' + (it.sellingPrice != null ? it.sellingPrice : '') + '">' +
       '<button type="button" class="btn-primary" id="mxSavePrice">Opslaan</button></div>' +
@@ -4397,13 +4444,15 @@
     const save = () => {
       const v = parseFloat(String(inp.value).replace(',', '.'));
       if(isNaN(v) || v < 0){ inp.focus(); return; }
-      db.ref('items/' + it.id).update({ sellingPrice: v, priceAuto: false }).then(() => showToast('Prijs bewaard: ' + eur(v), 'success', 1800));
+      db.ref('items/' + it.id).update(checkedFields(it, { sellingPrice: v, priceAuto: false })).then(() => showToast('Prijs bewaard: ' + eur(v), 'success', 1800));
       document.getElementById('detailSelling').textContent = eur(v);
     };
     document.getElementById('mxSavePrice').onclick = save;
     inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); save(); inp.blur(); } };
+    const ok = document.getElementById('mxPriceOk');
+    if(ok) ok.onclick = () => db.ref('items/' + it.id).update(checkedFields(it)).then(() => { showToast('Nagekeken', 'success', 1600); const n = liveItem(it.id); if(n) renderDetailPrice(n); });
     const use = document.getElementById('mxUseCm');
-    if(use) use.onclick = () => { const v = mxRound(cm.trend); inp.value = v; db.ref('items/' + it.id).update({ sellingPrice: v }).then(() => showToast('Cardmarket-prijs gebruikt: ' + eur(v), 'success', 1800)); document.getElementById('detailSelling').textContent = eur(v); };
+    if(use) use.onclick = () => { const v = mxRound(cm.trend); inp.value = v; db.ref('items/' + it.id).update(checkedFields(it, { sellingPrice: v })).then(() => showToast('Cardmarket-prijs gebruikt: ' + eur(v), 'success', 1800)); document.getElementById('detailSelling').textContent = eur(v); };
     const tog = document.getElementById('mxAutoToggle');
     if(tog) tog.onclick = () => { const on = !it.priceAuto; const upd = { priceAuto: on }; if(on) upd.sellingPrice = mxRound(cm.trend); db.ref('items/' + it.id).update(upd).then(() => { const n = liveItem(it.id); if(n) renderDetailPrice(n); }); };
     const ref = document.getElementById('mxRefreshCm');
