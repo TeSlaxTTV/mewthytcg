@@ -1,0 +1,104 @@
+{
+ "gemaakt": "2026-12-30T12:29:50.569410Z",
+ "prijslijst": "2026-12-30T02:48:02+0100",
+ "kaarten": 24021,
+ "gekoppeld": 19882,
+ "met prijs": 19878,
+ "details": {
+  "zeker": 19344,
+  "dubbel, niet zeker": 987,
+  "volgorde": 413,
+  "geen nummer, niet zeker": 289,
+  "naam": 125,
+  "geen nummer, set onbekend": 2862
+ },
+ "voorbeelden": [
+  {
+   "kaart": "g1 RC21",
+   "product": 288530,
+   "naam": "Sylveon EX [Dress Up | Precious Ribbon]",
+   "prijs": [
+    41.13,
+    41.99,
+    37.7,
+    43.58,
+    43.56,
+    7.07,
+    7.23,
+    7.12
+   ]
+  },
+  {
+   "kaart": "g1 RC32",
+   "product": 288541,
+   "naam": "Sylveon EX [Dress Up | Precious Ribbon]",
+   "prijs": [
+    83.57,
+    80.0,
+    97.06,
+    99.44,
+    90.84,
+    10.32,
+    10.53,
+    12.5
+   ]
+  },
+  {
+   "kaart": "svp 200",
+   "product": 826138,
+   "naam": "Eevee [Call for Family | Gnaw]",
+   "prijs": [
+    6.5,
+    7.2,
+    6.81,
+    8.05,
+    7.66,
+    0.0,
+    null,
+    null
+   ]
+  },
+  {
+   "kaart": "mep 040",
+   "product": 875189,
+   "naam": "Turtwig [Razor Leaf]",
+   "prijs": [
+    4.4,
+    4.67,
+    4.39,
+    4.83,
+    4.7,
+    0.0,
+    null,
+    null
+   ]
+  },
+  {
+   "kaart": "sv03.5 199",
+   "product": 733794,
+   "naam": "Charizard ex [Brave Wing | Explosive Vortex]",
+   "prijs": [
+    324.2,
+    289.0,
+    384.33,
+    316.94,
+    321.27,
+    0.0,
+    null,
+    null
+   ]
+  },
+  {
+   "kaart": "hgss1 4",
+   "product": null,
+   "naam": null,
+   "prijs": null
+  },
+  {
+   "kaart": "hgss1 123",
+   "product": null,
+   "naam": null,
+   "prijs": null
+  }
+ ]
+}
