@@ -682,6 +682,7 @@
   .mx-cm-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
   .mx-cm-grid span{ display:block; font-size:.72rem; color:var(--muted); font-weight:600; }
   .mx-cm-grid strong{ font-size:1rem; font-variant-numeric:tabular-nums; }
+  .mx-cm-note{ margin-top:8px; font-size:.78rem; line-height:1.4; color:var(--muted); }
   .mx-cm-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
   .mx-cm-actions .btn-ghost{ min-height:42px; padding:0 14px; font-size:.9rem; }
   .mx-icon-btn{ width:42px; padding:0 !important; }
@@ -949,6 +950,7 @@
   #detailModalOverlay .modal-actions > *{ white-space:nowrap; }
   #detailModalOverlay .modal-actions{ position:static; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; border-top:0; margin-top:16px; }
   #detailModalOverlay .modal-actions > *{ min-height:46px; }
+  .mx-cm-note{ color:rgba(255,255,255,.55); }
 </style>
 </head>
 <body>
@@ -1580,7 +1582,7 @@
         <div class="card-subtitle">${item.set || ''}</div>
         <div class="card-prices">
           <div><span class="price-label">Verkoop${item.priceAuto ? ' <b class="auto-pill">Auto</b>' : ''}</span><span class="price-mono">${eur(item.sellingPrice)}</span></div>
-          <div><span class="price-label">${item.cm && item.cm.trend ? 'Cardmarket' : 'Inkoop'}</span><span class="price-mono">${item.cm && item.cm.trend ? eur(item.cm.trend) : priceOrDash(item.purchasePrice)}</span></div>
+          <div><span class="price-label">${item.cm && item.cm.trend && item.cm.v >= 2 ? 'Cardmarket' : 'Inkoop'}</span><span class="price-mono">${item.cm && item.cm.trend && item.cm.v >= 2 ? eur(item.cm.trend) : priceOrDash(item.purchasePrice)}</span></div>
         </div>
       </div>
     </div>`;
@@ -1735,7 +1737,7 @@
   const CM_SELLER_COUNTRIES = '2,20,23';
   function cardmarketUrl(name){
     return 'https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=' + encodeURIComponent(String(name || '').trim()) +
-      '&language=1&sellerCountry=' + encodeURIComponent(CM_SELLER_COUNTRIES);
+      '&language=1&minCondition=2&sellerCountry=' + encodeURIComponent(CM_SELLER_COUNTRIES);
   }
   // info = { name, setName, number, setId } — zoveel als bekend is
   function cmLinkHTML(info, cls, label){
@@ -1776,8 +1778,11 @@
     if(!cmIdsPromise) cmIdsPromise = fetch('cardmarket-ids.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
     return cmIdsPromise;
   }
+  // Productnummers die TCGdex aan meer dan één kaart koppelt (bv. Sylveon EX RC21 en RC32): niet betrouwbaar
+  const CM_BAD_IDS = new Set([273539,273543,273550,273554,273556,273560,273566,273569,273571,273576,273582,273584,273586,273590,273594,273599,273601,273607,273611,273615,273617,273622,273624,273627,273634,273636,273638,273647,273651,273655,273656,273664,273665,273672,273673,274142,274151,274152,274153,274154,274171,274285,274286,274287,274288,274404,274410,274417,274428,274431,274446,274453,274456,274480,274512,274513,274514,274515,274516,274517,274518,274519,274520,274521,274522,274523,274524,274526,274527,274528,274589,274592,274593,274599,274600,274876,274877,274878,274879,274880,274881,274882,274883,274884,274885,274886,274887,274888,274889,274890,274891,274892,274893,274894,274896,274897,274898,274899,274900,274901,274902,274903,274904,274905,274906,274907,274969,274972,274974,274979,275006,275009,275252,275264,275267,275272,275276,275277,275288,275301,275778,275779,275780,275781,275782,275783,275784,275785,275786,275787,275788,275789,275790,275791,275792,275793,275794,275795,275796,275797,275798,275799,275800,275801,275802,275803,275804,275805,275806,275807,275808,275809,275810,275811,275812,275813,275814,275815,275816,275817,275818,275819,275820,275821,275822,275823,275824,275825,275826,275827,275828,275829,275830,275831,275832,275833,275834,275835,275836,275837,275838,275839,275840,275841,275842,275843,275844,275845,275846,275847,275848,275849,275850,275851,275852,275853,275854,275855,275856,275857,275858,275859,275860,275861,275862,275863,275864,275865,275866,275871,275872,276419,276425,276635,276636,276637,276638,276639,276640,276778,276798,276804,276816,276820,276828,276973,276986,277048,277081,277227,277229,277236,277273,277687,277905,277908,278010,278012,278013,278016,278017,278020,278022,278023,278026,278028,278029,278054,278055,278056,278061,278099,278105,278111,278120,278126,278154,278155,278164,278207,278213,278232,278236,278243,278245,278260,278296,278297,278298,278299,278303,278332,278334,278340,278364,278419,278420,278421,278426,278430,278433,278435,278464,278547,278569,278570,278571,278572,278574,278689,278690,278691,278850,278861,278869,278870,278872,278876,278886,278888,278894,278896,278900,278902,278906,278908,278910,278912,278913,278934,278948,278950,278952,278976,278986,278992,279004,279008,279026,279083,279085,279096,279097,279098,279100,279101,279102,279103,279104,279105,279106,279107,279108,279109,279110,279111,279112,279113,279114,279115,279116,279117,279118,279119,279120,279121,279122,279123,279124,279125,279533,279556,279564,279584,279629,279631,279729,279730,280064,280065,280066,280067,280068,280069,280070,280071,280072,280073,280074,280075,280076,280077,280078,280079,280080,280081,280082,280083,280084,280085,280086,280087,280088,280089,280090,280091,280092,280093,281298,281338,281366,281383,281411,281413,281415,281417,281422,281424,281426,281433,281494,281501,281518,281524,281533,281536,281545,281547,281561,281571,281573,281576,281577,281668,281684,281718,281723,281733,281738,281752,281756,281759,281833,282675,282684,282694,282695,282699,282702,282713,282719,282721,282722,282726,282728,282730,282739,282745,282748,282760,282762,282764,284256,286253,286277,286297,286307,286314,286335,286354,286361,286377,286392,288197,288273,288282,288405,288464,288465,288475,288508,288515,288530,289556,289787,289804,289806,289809,289829,289836,289867,289869,289873,289875,289907,289925,289931,290534,290536,291480,291527,291531,291546,291547,291576,291578,293006,293189,293413,295149,295150,295296,295475,295476,296848,297232,297235,297241,297242,297243,297244,297245,297246,297247,297253,297254,297255,297256,297257,297258,297259,297260,297261,297478,297523,298284,298287,301167,301978,313448,315503,315504,315828,315829,315938,315946,315951,315962,315975,316007,316022,316026,316027,316030,316047,316054,316064,316066,316068,321166,321167,327207,327209,355526,355534,355541,355565,355597,355605,361254,361258,361277,361279,361312,361336,361344,361355,362810,363487,363506,364940,365573,365578,365679,365702,365706,365713,365722,365727,365751,365754,365797,365799,368851,368935,368944,368954,368965,369042,369044,369048,369353,369468,370785,370786,370787,370788,370790,371773,372298,372302,372318,372327,372355,372373,372383,372403,372442,377496,377529,387862,387967,387997,388002,388097,388137,388262,388372,388432,388527,388537,388547,388622,394597,397969,398504,398509,398514,398519,398524,398529,398534,398539,398544,398549,398554,398559,538808,538918,538968,552809,552849,552884,552954,552959,553219,553364,553429,553449,553491,553958,554190,554217,554275,576747,576755,670816,678788,709547]);
   function cmIdUrl(id){
-    return 'https://www.cardmarket.com/en/Pokemon/Products?idProduct=' + id + '&sellerCountry=' + CM_SELLER_COUNTRIES + '&language=1';
+    if(!id || CM_BAD_IDS.has(+id)) return null;
+    return 'https://www.cardmarket.com/en/Pokemon/Products?idProduct=' + id + '&sellerCountry=' + CM_SELLER_COUNTRIES + '&language=1&minCondition=2';
   }
   async function cmProductUrl(info){
     const url = await cmProductIdUrl(info).catch(() => null);
@@ -1872,7 +1877,7 @@
     }
     return 'https://www.cardmarket.com/en/Pokemon/Products/Singles/' + (ov.slug || cmSlug(d.name || info.setName)) + '/' +
       cmSlug(info.name) + version + suffix +
-      '?sellerCountry=' + CM_SELLER_COUNTRIES + '&language=1';
+      '?sellerCountry=' + CM_SELLER_COUNTRIES + '&language=1&minCondition=2';
   }
   // Opent de kaartpagina direct; lukt dat niet, dan de zoekpagina (zelfde filters).
   function cmOpen(ev, a){
@@ -3759,7 +3764,7 @@
   });
 
   // ===== Versiecontrole: meldt het als er een nieuwere versie online staat (tegen oude, bewaarde pagina's) =====
-  const APP_VERSION = '2026-12-29-1640b';
+  const APP_VERSION = '2026-12-30-1400';
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       if(v && v.version && v.version !== APP_VERSION) document.getElementById('updateBanner').classList.remove('hidden');
@@ -4189,6 +4194,7 @@
 <script>
 /* ===== MewthyTCG: Cardmarket-prijzen, extra fotobronnen en eigen foto's ===== */
 (function(){
+  const PTCG_SETS = {"hgssp":"hsp","basep":"basep","base3":"base3","base2":"base2","base4":"base4","base5":"base5","bw11":"bw11","bw7":"bw7","bwp":"bwp","bw8":"bw8","bw5":"bw5","bw3":"bw3","bw9":"bw9","bw4":"bw4","bw2":"bw2","dv1":"dv1","bw10":"bw10","bw1":"bw1","bw6":"bw6","gym1":"gym1","gym2":"gym2","dc1":"dc1","xy5":"xy5","xy8":"xy8","xy10":"xy10","xy7":"xy7","xy11":"xy11","xy9":"xy9","xy6":"xy6","xy2":"xy2","xy4":"xy4","xy12":"xy12","xy1":"xy1","xy3":"xy3","xyp":"xyp","g1":"g1","xy0":"xy0","col1":"col1","swsh6":"swsh6","swsh12tg":"swsh12tg","swsh8":"swsh8","swsh10tg":"swsh10tg","swsh11":"swsh11","swsh4.5sv":"swsh45sv","swsh2":"swsh2","cel25":"cel25","swsh5":"swsh5","swsh7":"swsh7","swsh12.5gg":"swsh12pt5gg","swsh10":"swsh10","swsh9tg":"swsh9tg","swsh3":"swsh3","swsh12.5":"swsh12pt5","swsh4.5":"swsh45","swsh10.5":"pgo","swsh1":"swsh1","swshp":"swshp","swsh9":"swsh9","swsh4":"swsh4","swsh11tg":"swsh11tg","swsh12":"swsh12","lc":"base6","dp2":"dp2","dp1":"dp1","dp5":"dp5","dp7":"dp7","dp6":"dp6","dpp":"dpp","dp4":"dp4","dp3":"dp3","sm4":"sm4","sm8":"sm8","sm1":"sm1","sm3.5":"sm35","sm9":"sm9","sm2":"sm2","sm3":"sm3","det1":"det1","sm12":"sm12","sm115":"sm115","sm7.5":"sm75","sm6":"sm6","sma":"sma","sm11":"sm11","sm5":"sm5","smp":"smp","sm7":"sm7","sm10":"sm10","bog":"bp","ecard3":"ecard3","ecard2":"ecard2","ecard1":"ecard1","sv10.5b":"zsv10pt5","sv07":"sv7","sv03":"sv3","sv04.5":"sv4pt5","sv09":"sv9","sv04":"sv4","sv01":"sv1","sv03.5":"sv3pt5","sv08":"sv8","sv08.5":"sv8pt5","sv10.5w":"rsv10pt5","sv10":"sv10","sv05":"sv5","sv06":"sv6","sv02":"sv2","sv06.5":"sv6pt5","neo3":"neo3","si1":"si1","neo4":"neo4","neo1":"neo1","neo2":"neo2","pop4":"pop4","pop7":"pop7","pop1":"pop1","pop5":"pop5","pop3":"pop3","pop2":"pop2","pop9":"pop9","pop6":"pop6","np":"np","pop8":"pop8","me02":"me2","me04":"me4","30th":"me55","me03":"me3","me05":"me5","me06":"me6","me02.5":"me2pt5","me01":"me1","ex11":"ex11","ex16":"ex16","ex2":"ex2","ex14":"ex14","ex7":"ex7","ex6":"ex6","ex5":"ex5","ex13":"ex13","ex1":"ex1","ex3":"ex3","ex8":"ex8","ex10":"ex10","ex15":"ex15","ex9":"ex9","ex12":"ex12","ex4":"ex4","pl1":"pl1","pl2":"pl2","pl3":"pl3","pl4":"pl4","ru1":"ru1","hgss3":"hgss3","hgss2":"hgss2","hgss4":"hgss4","hgss1":"hgss1","base1":"base1","sve":"sve","svp":"svp","wp":"basep"};
   const SET_CODES = {"hgss3":"UND","hgss2":"UL","hgss4":"TRI","hgss1":"HS","base1":"BS","base3":"FO","base2":"JU","base4":"B2","base5":"RO","bw11":"LTR","bw7":"BCR","bwp":"BWP","bw8":"PLS","bw5":"DEX","bw3":"NVI","bw9":"PLF","bw4":"NXD","bw2":"EP","dv1":"DRV","bw10":"PLB","bw1":"BLW","bw6":"DRX","gym1":"G1","gym2":"G2","dc1":"DCR","xy5":"PRC","xy8":"BKT","xy10":"FCO","xy7":"AOR","xy11":"STS","xy9":"BKP","xy6":"ROS","xy2":"FLF","xy4":"PHF","xy12":"EVO","xy1":"XY","xy3":"FFI","g1":"GEN","xy0":"KSS","col1":"COL","swsh6":"CRE","swsh12tg":"SIT:TG","swsh8":"FST","swsh10tg":"ASR:TG","swsh11":"LOR","swsh4.5sv":"SHF:SV","cel25cc":"CEL:CC","swsh2":"RCL","cel25":"CEL","swsh5":"BST","swsh7":"EVS","swsh12.5gg":"CRZ:GG","swsh10":"ASR","swsh9tg":"BRS:TG","swsh3.5":"CPA","swsh3":"DAA","swsh12.5":"CRZ","swsh4.5":"SHF","swsh10.5":"PGO","swsh1":"SSH","swsh9":"BRS","swsh4":"VIV","fut2020":"FUT20","swsh11tg":"LOR:TG","swsh12":"SIT","lc":"LC","dp2":"MT","dp1":"DP","dp5":"MD","dp7":"SF","dp6":"LA","dp4":"GE","dp3":"SW","sm4":"CIN","sm8":"LOT","sm1":"SUM","sm3.5":"SLG","sm9":"TEU","sm2":"GRI","sm3":"BUS","det1":"DET","sm12":"CEC","sm115":"HIF","sm7.5":"DRM","sm6":"FLI","sm11":"UNM","sm5":"UPR","smp":"SMP","sm7":"CES","sm10":"UNB","ecard3":"SK","ecard2":"AQ","ecard1":"EX","sve":"SVE","sv10.5b":"BLK","sv07":"SCR","mfb":"MFB","sv03":"OBF","svp":"SVP","sv04.5":"PAF","sv09":"JTG","sv04":"PAR","sv01":"SVI","sv03.5":"MEW","sv08":"SSP","sv08.5":"PRE","sv10.5w":"WHT","sv10":"DRI","sv05":"TEF","sv06":"TWM","sv02":"PAL","sv06.5":"SFA","neo3":"N3","si1":"SI","neo4":"N4","neo1":"N1","neo2":"N2","pop4":"P4","pop7":"P7","pop1":"P1","pop5":"P5","pop3":"P3","pop2":"P2","pop9":"P9","pop6":"P6","pop8":"P8","me02":"PFL","me04":"CRI","30th":"30C","me03":"POR","30th-c":"30C","me05":"PBL","me06":"DLR","me02.5":"ASC","mep":"MEP","mee":"MEE","me01":"MEG","ex11":"DS","ex16":"PK","ex2":"SS","ex14":"CG","ex7":"TR","ex6":"RG","ex5":"HL","ex13":"HP","ex1":"RS","ex3":"DR","ex8":"DX","ex10":"UF","ex15":"DF","ex9":"EM","ex12":"LM","ex4":"MA","2022swsh":"MCD22","2018sm":"MCD18","2023sv":"MCD23","2012bw":"MCD12","2014xy":"MCD14","2017sm":"MCD17","2019sm":"MCD19","2016xy":"MCD16","2024sv":"MCD24","2021swsh":"MCD21","2011bw":"MCD11","2015xy":"MCD15","pl1":"PL","pl2":"RR","pl3":"SV","pl4":"AR","ru1":"RM","tk-xy-p":"TK9P","tk-xy-latio":"TK8O","tk-dp-l":"TK3L","tk-ex-latio":"TK1O","tk-xy-n":"TK6N","tk-hs-g":"TK4G","tk-dp-m":"TK3M","tk-xy-sy":"TK6S","tk-bw-e":"TK5E","tk-sm-l":"TK10L","tk-ex-latia":"TK1A","tk-xy-b":"TK7A","tk-xy-su":"TK9S","tk-ex-p":"TK2P","tk-bw-z":"TK5Z","tk-xy-w":"TK7B","tk-hs-r":"TK4R","tk-sm-r":"TK10A","tk-xy-latia":"TK8A","tk-ex-m":"TK2M"};
   const HOUR = 3600 * 1000;
 
@@ -4209,10 +4215,29 @@
     const c = await r.json();
     const cm = c && c.pricing && c.pricing.cardmarket;
     if(!cm) return null;
+    const pid = cm.idProduct || cmIdFromCard(c);
+    if(pid && CM_BAD_IDS.has(+pid)) return null;   // prijs hoort bij een andere kaart
     const trend = pick(cm, ['trend', 'avg7', 'avg', 'trend-holo', 'avg7-holo', 'avg-holo']);
     if(trend == null) return null;
-    return { trend, avg7: pick(cm, ['avg7', 'avg7-holo']), avg30: pick(cm, ['avg30', 'avg30-holo']), low: pick(cm, ['low', 'low-holo']),
-             reverse: pick(cm, ['trend-holo', 'avg7-holo']), src: 'tcgdex', at: Date.now() };
+    return { trend, avg7: pick(cm, ['avg7', 'avg7-holo']), avg30: pick(cm, ['avg30', 'avg30-holo']), low: null,
+             reverse: pick(cm, ['trend-holo', 'avg7-holo']), src: 'tcgdex', v: 2, at: Date.now() };
+  }
+  function nameKey(v){ return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
+  function ptcgResult(hit){
+    if(!hit || !hit.cardmarket || !hit.cardmarket.prices) return null;
+    const p = hit.cardmarket.prices;
+    const trend = pick(p, ['trendPrice', 'avg7', 'averageSellPrice']);
+    if(trend == null) return null;
+    return { trend, avg7: pick(p, ['avg7']), avg30: pick(p, ['avg30']), low: pick(p, ['lowPriceExPlus']), reverse: pick(p, ['reverseHoloTrend']), src: 'pokemontcg', v: 2, at: Date.now() };
+  }
+  async function fromPtcgId(setId, lid, name){
+    const ps = PTCG_SETS[setId]; if(!ps || lid == null) return null;
+    const num = String(lid).replace(/^([A-Za-z]*)0+(?=\d)/, '$1');
+    const r = await fetch('https://api.pokemontcg.io/v2/cards/' + encodeURIComponent(ps + '-' + num));
+    if(!r.ok) return null;
+    const d = await r.json(); const hit = d && d.data;
+    if(!hit || (name && nameKey(hit.name) !== nameKey(name))) return null;   // alleen als het echt dezelfde kaart is
+    return ptcgResult(hit);
   }
   async function fromPtcg(name, number){
     if(!name || !number) return null;
@@ -4221,17 +4246,14 @@
     const r = await fetch('https://api.pokemontcg.io/v2/cards?pageSize=5&q=' + encodeURIComponent(q));
     if(!r.ok) return null;
     const d = await r.json();
-    const hit = (d.data || []).find(c => c.cardmarket && c.cardmarket.prices);
-    if(!hit) return null;
-    const p = hit.cardmarket.prices;
-    const trend = pick(p, ['trendPrice', 'avg7', 'averageSellPrice']);
-    if(trend == null) return null;
-    return { trend, avg7: pick(p, ['avg7']), avg30: pick(p, ['avg30']), low: pick(p, ['lowPrice']), reverse: pick(p, ['reverseHoloTrend']), src: 'pokemontcg', at: Date.now() };
+    const hits = (d.data || []).filter(c => c.cardmarket && c.cardmarket.prices && nameKey(c.name) === nameKey(name));
+    return hits.length === 1 ? ptcgResult(hits[0]) : null;   // bij twijfel liever geen prijs dan een foute
   }
   async function mxFetchCm(info){
     let res = null;
     try{ if(info.setId && info.lid) res = await fromTcgdex(info.setId, info.lid); }catch(e){}
-    if(!res){ try{ res = await fromPtcg(info.name, info.number); }catch(e){} }
+    if(!res){ try{ if(info.setId && info.lid) res = await fromPtcgId(info.setId, info.lid, info.name); }catch(e){} }
+    if(!res && !(info.setId && info.lid)){ try{ res = await fromPtcg(info.name, info.number); }catch(e){} }
     return res;
   }
   window.mxFetchCm = mxFetchCm;
@@ -4251,10 +4273,10 @@
   let refreshing = false;
   async function refreshPrices(){
     if(refreshing || typeof itemsData === 'undefined' || !itemsData.length) return;
-    try{ const last = +localStorage.getItem('mx_cm_refresh') || 0; if(Date.now() - last < 6 * HOUR) return; }catch(e){}
+    try{ const last = +localStorage.getItem('mx_cm_refresh2') || 0; if(Date.now() - last < 6 * HOUR) return; }catch(e){}
     refreshing = true;
-    const todo = itemsData.filter(it => it.status === 'voorraad' && priceable(it) && (it.tcgLid || it.cardNumber) && (!it.cm || !it.cm.at || Date.now() - it.cm.at > 20 * HOUR))
-      .sort((a, b) => ((a.cm && a.cm.at) || 0) - ((b.cm && b.cm.at) || 0)).slice(0, 250);
+    const todo = itemsData.filter(it => it.status === 'voorraad' && priceable(it) && (it.tcgLid || it.cardNumber) && (!it.cm || !it.cm.at || (it.cm.v || 0) < 2 || Date.now() - it.cm.at > 20 * HOUR))
+      .sort((a, b) => ((a.cm && a.cm.at) || 0) - ((b.cm && b.cm.at) || 0)).slice(0, 600);
     let i = 0;
     async function worker(){
       while(i < todo.length){
@@ -4268,7 +4290,7 @@
       }
     }
     await Promise.all([worker(), worker(), worker()]);
-    try{ localStorage.setItem('mx_cm_refresh', String(Date.now())); }catch(e){}
+    try{ localStorage.setItem('mx_cm_refresh2', String(Date.now())); }catch(e){}
     refreshing = false;
   }
   setTimeout(function wait(){ if(typeof itemsData !== 'undefined' && itemsData.length) refreshPrices(); else setTimeout(wait, 3000); }, 6000);
@@ -4290,7 +4312,7 @@
     if(state === 'loading'){ h.innerHTML = '<span class="mx-dot"></span>Cardmarket-prijs ophalen…'; return; }
     if(!addCm){ h.innerHTML = state === 'none' ? 'Geen Cardmarket-prijs gevonden. Vul zelf een prijs in.' : ''; return; }
     h.innerHTML = '<div class="mx-cm-row"><span class="mx-cm-label">Cardmarket</span><strong>' + eur(addCm.trend) + '</strong>' +
-      (addCm.avg7 ? '<span>7d ' + eur(addCm.avg7) + '</span>' : '') + (addCm.low ? '<span>vanaf ' + eur(addCm.low) + '</span>' : '') + '</div>' +
+      (addCm.avg7 ? '<span>7d ' + eur(addCm.avg7) + '</span>' : '') + (addCm.avg30 ? '<span>30d ' + eur(addCm.avg30) + '</span>' : '') + '</div>' +
       '<label class="mx-auto"><input type="checkbox" id="mxAddAuto"' + (addAuto ? ' checked' : '') + '> Prijs automatisch Cardmarket laten volgen</label>';
     document.getElementById('mxAddAuto').onchange = e => { addAuto = e.target.checked; if(addAuto){ sellInp().value = mxRound(addCm.trend); } };
   }
@@ -4333,14 +4355,15 @@
   function renderDetailPrice(it){
     const b = detailBox();
     if(!it){ b.innerHTML = ''; return; }
-    const cm = it.cm && it.cm.trend ? it.cm : null;
+    const cm = it.cm && it.cm.trend && (it.cm.v || 0) >= 2 ? it.cm : null;
     b.innerHTML =
       '<div class="mx-pb-head"><label for="mxOwnPrice">Jouw verkoopprijs</label>' + (it.priceAuto ? '<span class="mx-pill">Volgt Cardmarket</span>' : '') + '</div>' +
       '<div class="mx-pb-edit"><span class="mx-euro">€</span><input id="mxOwnPrice" type="number" inputmode="decimal" step="0.01" min="0" value="' + (it.sellingPrice != null ? it.sellingPrice : '') + '">' +
       '<button type="button" class="btn-primary" id="mxSavePrice">Opslaan</button></div>' +
       (priceable(it) ? (cm
         ? '<div class="mx-cm-card"><div class="mx-cm-top"><span class="mx-cm-label">Cardmarket</span><span class="mx-cm-ago">' + ago(cm.at) + '</span></div>' +
-          '<div class="mx-cm-grid"><div><span>Trend</span><strong>' + eur(cm.trend) + '</strong></div><div><span>7 dagen</span><strong>' + (cm.avg7 ? eur(cm.avg7) : '—') + '</strong></div><div><span>30 dagen</span><strong>' + (cm.avg30 ? eur(cm.avg30) : '—') + '</strong></div><div><span>Vanaf</span><strong>' + (cm.low ? eur(cm.low) : '—') + '</strong></div></div>' +
+          '<div class="mx-cm-grid"><div><span>Trend</span><strong>' + eur(cm.trend) + '</strong></div><div><span>7 dagen</span><strong>' + (cm.avg7 ? eur(cm.avg7) : '—') + '</strong></div><div><span>30 dagen</span><strong>' + (cm.avg30 ? eur(cm.avg30) : '—') + '</strong></div>' + (cm.low ? '<div><span>Vanaf (EX+)</span><strong>' + eur(cm.low) + '</strong></div>' : '<div><span>Reverse holo</span><strong>' + (cm.reverse ? eur(cm.reverse) : '—') + '</strong></div>') + '</div>' +
+          '<div class="mx-cm-note">Gemiddelde van alle verkopen op Cardmarket, alle condities samen. De exacte NM-prijs bij Belgische en Nederlandse verkopers zie je via de Cardmarket-knop.</div>' +
           '<div class="mx-cm-actions"><button type="button" class="btn-ghost" id="mxUseCm">Gebruik ' + eur(mxRound(cm.trend)) + '</button>' +
           '<button type="button" class="btn-ghost" id="mxAutoToggle">' + (it.priceAuto ? 'Niet meer automatisch' : 'Automatisch volgen') + '</button>' +
           '<button type="button" class="btn-ghost mx-icon-btn" id="mxRefreshCm" aria-label="Prijs opnieuw ophalen" title="Opnieuw ophalen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>'
@@ -4369,7 +4392,7 @@
     };
   }
   const _openDetail = openDetailModal;
-  openDetailModal = function(item){ _openDetail(item); renderDetailPrice(item); if(priceable(item) && (!item.cm || Date.now() - (item.cm.at || 0) > 20 * HOUR)) mxFetchCm(itemInfo(item)).then(c => { if(!c) return; const upd = { cm: c }; if(item.priceAuto) upd.sellingPrice = mxRound(c.trend); db.ref('items/' + item.id).update(upd).then(() => { const n = liveItem(item.id); if(n && currentDetailItem && currentDetailItem.id === n.id) renderDetailPrice(n); }); }); };
+  openDetailModal = function(item){ _openDetail(item); renderDetailPrice(item); if(priceable(item) && (!item.cm || (item.cm.v || 0) < 2 || Date.now() - (item.cm.at || 0) > 20 * HOUR)) mxFetchCm(itemInfo(item)).then(c => { if(!c) return; const upd = { cm: c }; if(item.priceAuto) upd.sellingPrice = mxRound(c.trend); db.ref('items/' + item.id).update(upd).then(() => { const n = liveItem(item.id); if(n && currentDetailItem && currentDetailItem.id === n.id) renderDetailPrice(n); }); }); };
 
   // ---------- Prijsvelden: tikken = alles selecteren, typen vervangt meteen ----------
   document.addEventListener('focusin', e => {
