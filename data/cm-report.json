@@ -1,6 +1,6 @@
 {
- "gemaakt": "2026-12-31T13:03:08.556229Z",
- "prijslijst": "2026-12-31T02:45:54+0100",
+ "gemaakt": "2027-01-01T13:37:22.177845Z",
+ "prijslijst": "2027-01-01T02:42:41+0100",
  "kaarten": 24021,
  "gekoppeld": 19882,
  "met prijs": 19878,
@@ -48,7 +48,7 @@
    "product": 826138,
    "naam": "Eevee [Call for Family | Gnaw]",
    "prijs": [
-    6.8,
+    7.18,
     9.95,
     6.88,
     8.08,
@@ -63,7 +63,7 @@
    "product": 875189,
    "naam": "Turtwig [Razor Leaf]",
    "prijs": [
-    4.75,
+    4.67,
     7.94,
     5.17,
     4.98,
@@ -78,7 +78,7 @@
    "product": 733794,
    "naam": "Charizard ex [Brave Wing | Explosive Vortex]",
    "prijs": [
-    321.49,
+    344.84,
     301.75,
     306.37,
     316.57,
